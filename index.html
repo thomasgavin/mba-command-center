@@ -2279,6 +2279,8 @@ var SEED=[
  {id:"handover-hf", t:"Hand over HelloFresh FR and UK engagements",   k:"admin", s:"blocked",p:"High",   d:"2026-12-05", ef:"multi", dep:["locus-exit"]},
 
  /* academics */
+ {id:"bf-eval",     t:"Complete the Business Foundations course evaluation",  k:"acad",  s:"todo", p:"High",     d:"2026-12-02", ef:"quick",
+   n:"Compulsory, and INSEAD restricts LMS access 24 hours before the deadline until it is done, which is where the P0 pre-reading lives."},
  {id:"prereads",    t:"INSEAD pre-course work and pre-reading",       k:"acad",  s:"todo", p:"High",     d:"2026-12-20", ef:"multi",},
  {id:"lms-start",   t:"Work through the LMS tutorials",                k:"acad",  s:"todo", p:"Medium",   d:"2026-10-26", ef:"hours",
    n:"P0 opens 26 October and the LMS is where every academic and some CDC item is delivered."},
@@ -5351,7 +5353,7 @@ var SEND_MS=20000;
    page compared the comment against its own constant, never agreed with
    itself, and told him on every pull that the cache would not let go -- a
    message about a cache, caused by a duplicate. */
-var BUILD="2026-11-22-0805";
+var BUILD="2026-11-30-0815";
 var verT=0;
 function checkBuild(announce){
   if(!window.fetch||location.protocol==="file:") return;

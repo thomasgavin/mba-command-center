@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-11-30T08:18:00.870Z",
+  "changed": [],
+  "notes": [
+    {
+      "id": "claude-2026-11-30-0820-bfeval",
+      "from": "claude",
+      "kind": "nudge",
+      "about": "bf-eval",
+      "round": 1,
+      "was": {
+        "status": "todo",
+        "due": "2026-12-02"
+      },
+      "title": "Course evaluation by 2 Dec",
+      "body": "INSEAD has extended the Business Foundations course evaluation to 2 December. It is compulsory and they lock your LMS access 24 hours before the deadline until it is done. - Fill it in before Tuesday, or the P0 pre-reading is behind a locked LMS.",
+      "state": "new",
+      "createdAt": "2026-11-30T08:18:00.870Z",
+      "at": "2026-11-30T08:18:00.870Z"
+    }
+  ]
+}
