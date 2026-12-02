@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-02T12:06:13.860Z",
+  "changed": [],
+  "notes": [
+    {
+      "id": "claude-2026-12-02-1206-x360obs",
+      "from": "claude",
+      "kind": "nudge",
+      "about": "pldp-x360",
+      "round": 3,
+      "was": {
+        "status": "doing",
+        "due": "2026-12-11"
+      },
+      "title": "x360 observers still none",
+      "body": "LearningBridge wrote again today: your self-assessment is in, but you have not added a single feedback provider, and nominations close on 11 December. Your last day at Locus is the 6th, so the manager and peers you would name are easiest to reach this week. - Add them before Friday.",
+      "state": "new",
+      "createdAt": "2026-12-02T12:06:13.860Z",
+      "at": "2026-12-02T12:06:13.860Z"
+    }
+  ]
+}
