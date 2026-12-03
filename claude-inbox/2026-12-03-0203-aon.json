@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-03T02:03:52.820Z",
+  "changed": [
+    {
+      "id": "insurance",
+      "at": "2026-12-03T02:03:52.820Z",
+      "status": "doing",
+      "manual": true
+    }
+  ],
+  "notes": [
+    {
+      "id": "claude-2026-12-03-0203-aoncert",
+      "itemId": "insurance",
+      "from": "claude",
+      "state": "new",
+      "title": "Aon cover is in place",
+      "text": "Aon sent your insurance certificate yesterday. INSEAD arranged and paid for it, and you are covered in France from 6 January to 18 December 2027. - Ask at the AON session this evening whether travel cover is included; the certificate and the policy number are in the mail.",
+      "at": "2026-12-03T02:03:52.820Z",
+      "createdAt": "2026-12-03T02:03:52.820Z"
+    }
+  ]
+}
