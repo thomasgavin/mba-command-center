@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-03T08:03:48.576Z",
+  "changed": [],
+  "notes": [
+    {
+      "id": "claude-2026-12-03-0803-ascchase",
+      "itemId": "kitas-close",
+      "from": "claude",
+      "state": "new",
+      "title": "Ascentium chased again",
+      "text": "Sri Saragih at Ascentium wrote to Locus again this morning asking for your flight ticket out of Indonesia. Nobody has sent it since they first asked on 27 November. - It is your own ticket, so send it yourself instead of waiting on Jishnu, whose last day with you is the 6th.",
+      "at": "2026-12-03T08:03:48.576Z",
+      "createdAt": "2026-12-03T08:03:48.576Z"
+    }
+  ]
+}
