@@ -1,0 +1,24 @@
+{
+ "v": 1,
+ "op": "patch",
+ "exportedAt": "2026-12-04T12:04:00.248Z",
+ "changed": [],
+ "notes": [
+  {
+   "id": "claude-2026-12-04-1203-revokeletter",
+   "from": "claude",
+   "kind": "nudge",
+   "about": "kitas-close",
+   "round": 1,
+   "was": {
+    "status": "doing",
+    "due": "2026-12-04"
+   },
+   "title": "Letter needs HR signature",
+   "body": "Ascentium sent the draft letter to revoke your work permit this morning. They need your Locus HR manager to sign it and a scanned colour copy back before they can file it. - Chase the signature today, since the 6th is your last day there.",
+   "state": "new",
+   "createdAt": "2026-12-04T12:04:00.248Z",
+   "at": "2026-12-04T12:04:00.248Z"
+  }
+ ]
+}
