@@ -1,0 +1,18 @@
+{
+ "v": 1,
+ "op": "patch",
+ "exportedAt": "2026-12-05T02:03:27.799Z",
+ "changed": [],
+ "notes": [
+  {
+   "id": "claude-2026-12-05-0205-lwd",
+   "itemId": "kitas-close",
+   "from": "claude",
+   "state": "new",
+   "title": "Your last day was the 4th",
+   "text": "Locus HR confirmed your last working day was 4 December, not the 6th, and your laptop is already couriered. So the HR signature Ascentium needs on the revocation letter has to come from someone you no longer work with. - Ask Jishnu or Gayathri for it directly.",
+   "at": "2026-12-05T02:03:27.799Z",
+   "createdAt": "2026-12-05T02:03:27.799Z"
+  }
+ ]
+}
