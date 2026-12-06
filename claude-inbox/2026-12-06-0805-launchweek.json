@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-06T08:05:58.290Z",
+  "changed": [],
+  "notes": [
+    {
+      "id": "claude-2026-12-06-0805-launchweek",
+      "itemId": "launch-prework",
+      "from": "claude",
+      "state": "new",
+      "title": "Launch Week schedules are out",
+      "text": "INSEAD released your Launch Week schedules this morning, on the MBA27D Programme Management tile under Schedules. Your section and study group allocation and the P1 exemption exam registration both come later this month. - Read the schedule before you commit to anything in early January.",
+      "at": "2026-12-06T08:05:58.290Z",
+      "createdAt": "2026-12-06T08:05:58.290Z"
+    }
+  ]
+}
