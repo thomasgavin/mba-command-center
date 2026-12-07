@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-07T12:03:12.712Z",
+  "changed": [],
+  "notes": [
+    {
+      "id": "claude-2026-12-07-1203-x360",
+      "itemId": "pldp-x360",
+      "from": "claude",
+      "state": "new",
+      "title": "Self-assessment is done",
+      "text": "LearningBridge wrote this morning to confirm your x360 self-assessment is in, and that you still have no feedback providers. Your observers get until 28 December once named, so the 11th only fixes the naming. - Add them under Add/Modify Observers and the task is finished.",
+      "at": "2026-12-07T12:03:12.712Z",
+      "createdAt": "2026-12-07T12:03:12.712Z"
+    }
+  ]
+}
