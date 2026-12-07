@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-07T08:03:46.302Z",
+  "changed": [],
+  "notes": [
+    {
+      "id": "claude-2026-12-07-0803-sig",
+      "itemId": "kitas-close",
+      "from": "claude",
+      "state": "new",
+      "title": "Signature request is in",
+      "text": "You asked Jishnu this morning to get Tasya, the HR manager named on your KITAS, to sign the revocation letter. You also asked Asrianus to resend the BPJS documents to your personal address, since your work email is gone. - Chase Jishnu again if it is quiet by Wednesday.",
+      "at": "2026-12-07T08:03:46.302Z",
+      "createdAt": "2026-12-07T08:03:46.302Z"
+    },
+    {
+      "id": "claude-2026-12-07-0803-club8",
+      "itemId": "club8-movein",
+      "from": "claude",
+      "state": "new",
+      "title": "Club 8 wants your arrival date",
+      "text": "Marie at Club 8 asked everyone this morning when they plan to arrive. She sends the entry code beforehand and leaves your key in the kitchen, and linen and towels are provided. - Reply with 3 January, which your flight already fixes.",
+      "at": "2026-12-07T08:03:46.302Z",
+      "createdAt": "2026-12-07T08:03:46.302Z"
+    }
+  ]
+}
