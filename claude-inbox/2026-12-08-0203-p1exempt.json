@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-08T02:03:05.713Z",
+  "changed": [],
+  "notes": [
+    {
+      "id": "claude-2026-12-08-0203-p1exempt",
+      "itemId": "quant",
+      "from": "claude",
+      "state": "new",
+      "title": "P1 exemptions are open",
+      "text": "Registration for the P1 exemption exams opened yesterday and closes 31 December at 10am Fontainebleau time. The list of courses you can exempt is on the FAQ page linked in the announcement. - Check whether accounting or statistics is on it, since that decides how much refresher you need.",
+      "at": "2026-12-08T02:03:05.713Z",
+      "createdAt": "2026-12-08T02:03:05.713Z"
+    }
+  ]
+}
