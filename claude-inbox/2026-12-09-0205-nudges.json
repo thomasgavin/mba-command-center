@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-09T02:05:52.927Z",
+  "notes": [
+    {
+      "id": "claude-nudge-ins-1796781952931",
+      "kind": "nudge",
+      "about": "insurance",
+      "round": 1,
+      "was": {
+        "status": "doing",
+        "due": "2026-12-10"
+      },
+      "from": "claude",
+      "state": "new",
+      "title": "Travel cover due tomorrow",
+      "body": "Your travel cover is still the open half of this, and the task is dated tomorrow. Aon has confirmed the French health policy and INSEAD is paying for that part, so what is left is the trip and baggage cover for the flight out. - Buy it today so the 10th closes properly.",
+      "at": "2026-12-09T02:05:52.927Z",
+      "createdAt": "2026-12-09T02:05:52.927Z"
+    },
+    {
+      "id": "claude-nudge-kit-1796781952932",
+      "kind": "nudge",
+      "about": "kitas-close",
+      "round": 3,
+      "was": {
+        "status": "doing",
+        "due": "2026-12-04"
+      },
+      "from": "claude",
+      "state": "new",
+      "title": "Time to chase Jishnu",
+      "body": "You asked Jishnu on Monday to get Tasya to sign the Ascentium revocation letter, and nothing has come back. It was quiet by Wednesday, which is when you said you would chase. - Reply on that thread this morning and ask for a date.",
+      "at": "2026-12-09T02:05:52.927Z",
+      "createdAt": "2026-12-09T02:05:52.927Z"
+    }
+  ],
+  "changed": []
+}
