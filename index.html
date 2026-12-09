@@ -2184,7 +2184,20 @@ var EVENTS=[
      it is recorded and the link is shared afterwards -- missing the hour
      costs the Q&A, not the information. */
   {id:"ev-aon",    t:"AON medical insurance presentation", k:"visa",   d:"2026-12-03", p:"Medium",
-    n:"12:00 CET, 16:30 IST. AON explain the coverage options, with a Q&A and how to buy cover for a partner. Recorded, and the link is shared after."}
+    n:"12:00 CET, 16:30 IST. AON explain the coverage options, with a Q&A and how to buy cover for a partner. Recorded, and the link is shared after."},
+  /* Launch Week, off the schedule INSEAD released on the LMS on 6 December.
+     Three days rather than eleven: the day he has to be on campus if he is
+     sitting an exemption exam, the day the class is welcomed, and the one
+     morning every section shares. The rest is his own section's running
+     order, which the PDF carries and a board cannot. */
+  {id:"ev-launchreg", t:"Early registration, tours and exemption exams", k:"acad", d:"2027-01-07", p:"Medium",
+    n:"Optional unless he is sitting an exemption exam. Registration and campus tours 10:00 to 17:00 at Main Reception, with walk-in laptop setup."},
+  {id:"ev-welcome", t:"Welcome day",                      k:"acad",   d:"2027-01-08", p:"High",
+    n:"Programme and careers kick-offs, Navigating your INSEAD experience, the Dean's welcome and keynote, class photo and welcome cocktail. The weekend after it is free."},
+  {id:"ev-yearahead", t:"The Year Ahead and PLDP kick-off", k:"acad",  d:"2027-01-11", p:"High",
+    n:"The one Launch Week session every section attends together. The rest of 11 to 15 January is by section, each doing the same sessions in a different order. P1 classes start on the 18th."},
+  {id:"ev-headshot", t:"CV headshot",                      k:"career", d:"2027-01-26", p:"Medium",
+    n:"Optional, 26 and 27 January at La Rotonde Cocktail Lounge in the Octapharma building. Each section gets a time slot."}
 ];
 function evCat(e){ return cat==="all" || TRACK_CAT[e.k]===cat; }
 function evPool(){ return EVENTS.filter(evCat); }
@@ -2266,6 +2279,13 @@ var SEED=[
  {id:"shipping",    t:"Shipping and baggage plan",                    k:"move",  s:"todo", p:"Medium",   d:"2026-12-15", ef:"multi",},
  {id:"bank-fr",     t:"Open French bank account",                     k:"move",  s:"todo", p:"Medium",  d:"2027-01-10", ef:"multi",
    n:"After arriving in Fontainebleau."},
+ /* Not optional and not after the fact: in France the tenant is required to
+    insure the rental and the landlord asks for the certificate at move-in, so
+    the date is the day he arrives rather than a week into living there. */
+ {id:"home-ins",    t:"Home insurance for Club 8",                    k:"move",  s:"todo", p:"High",     d:"2027-01-03", ef:"quick", dep:["club8-movein"],
+   n:"Assurance habitation. French law makes the tenant insure the rental and the landlord normally wants the certificate on the day. Lemonade and Luko by Allianz Direct both sell it online."},
+ {id:"fr-sim",      t:"French SIM or travel eSIM",                    k:"move",  s:"todo", p:"Medium",   d:"2027-01-03", ef:"quick",
+   n:"A travel eSIM bought before the flight means data on landing, then a French plan once settled. The operator shops are on rue Grande in Fontainebleau and the plans are mostly sans engagement, so one can be cancelled on leaving. Take the passport."},
  {id:"housing-h2",  t:"Solve housing after 3 July 2027",              k:"move",  s:"todo", p:"High",     d:"2027-03-01", ef:"multi",
    n:"Club 8 covers 2027-01-03 to roughly 2027-07-03. The programme runs to 2027-12-15, so five months are uncovered."},
 
@@ -2308,6 +2328,16 @@ var SEED=[
  {id:"pldp-x360",   t:"x360: self-assessment and nominate observers",  k:"acad",  s:"todo", p:"High",     d:"2026-12-11", ef:"multi",
    n:"LearningBridge, not the LMS. Minimum two observers per category and three recommended: manager, peers, direct reports, plus clients or mentors. Observers have until 28 December to answer, so they need naming while he still has Locus colleagues."},
  {id:"quant",       t:"Quant refresher: accounting and statistics",   k:"acad",  s:"todo", p:"Medium",   d:"2026-12-31", ef:"multi",},
+ /* The one dated thing on the whole 27D calendar that is lost by not acting:
+    there is a single sitting, no make-up outside a documented medical
+    emergency, and an exemption cannot be asked for afterwards. A fail is not
+    recorded on the transcript, so the downside of sitting one is a morning
+    and the downside of missing the form is a course. quick because the form
+    is the task -- the revision is his own call and not a deadline. */
+ {id:"exempt-reg",  t:"Register for P1 exemption exams",              k:"acad",  s:"todo", p:"High",     d:"2026-12-31", ef:"quick",
+   n:"Closes Thursday 31 December, 10:00 Fontainebleau time, through the survey on the Programme Management tile. The P1 exams -- Financial Markets & Valuation, Financial Accounting, Uncertainty Data & Judgment -- are on campus on 7 January, closed book and no cheat sheet. At most three exemptions across the programme and two in one period."},
+ {id:"stu-council", t:"Decide on Student Council or Rep application",  k:"acad",  s:"todo", p:"Low",      d:"2027-01-17", ef:"quick",
+   n:"Nominations open 8 January. Teams and applications close 17 January for Council roles and 27 January for Student Rep roles, so the earlier date is the one that binds. The role deck is on the Student Life tile. Low because wanting it is the whole decision."},
  {id:"third-lang",  t:"Decide and register the third language",       k:"acad",  s:"todo", p:"High",     d:"2027-02-28", ef:"hours",
    n:"Required for graduation. What Gavin is using for it is not recorded."},
 
@@ -2377,6 +2407,14 @@ var SEED=[
  {id:"launch-prework",t:"Pre-work for the Launch Week career workshop",k:"career",s:"todo", p:"Medium",   d:"2026-12-31", ef:"hours",
    n:"On the LMS from early December; the workshop itself is in Launch Week."},
  {id:"classmates",  t:"Reach out to five MBA'27D classmates",         k:"career",s:"todo", p:"Low",      d:"2026-11-30", ef:"hours",},
+ /* The CV was rebuilt in October and that is where the board stopped, but the
+    CDC's own timeline has two dated steps after it, and both are gates rather
+    than suggestions: the coach review reads what is on CareerGlobe, and the CV
+    Book is what recruiters see. */
+ {id:"cv-cglobe",   t:"Upload the final CV to CareerGlobe",           k:"career",s:"todo", p:"High",     d:"2027-01-20", ef:"quick", dep:["cv"],
+   n:"The coach review runs 21 January to 10 February off whatever is on CareerGlobe on the 20th, so a late upload spends the review rather than delaying it. Launch Week runs CV groups of five peers and a facilitator between 11 and 15 January."},
+ {id:"cv-book",     t:"Final CV into the 27D Class CV Book",          k:"career",s:"todo", p:"High",     d:"2027-02-14", ef:"hours", dep:["cv-cglobe"],
+   n:"The CV Book is the copy recruiters can see and only the INSEAD format is accepted. Due 14 February, four days after the coach review closes."},
 
  /* The CDC's 27D job report, 18 October. Four of its fifty-eight roles are
     his, and he picked them: *"Let's stick to the original 4"*. A fifth, Nike
@@ -5353,7 +5391,7 @@ var SEND_MS=20000;
    page compared the comment against its own constant, never agreed with
    itself, and told him on every pull that the cache would not let go -- a
    message about a cache, caused by a duplicate. */
-var BUILD="2026-11-30-0815";
+var BUILD="2026-12-09-1140";
 var verT=0;
 function checkBuild(announce){
   if(!window.fetch||location.protocol==="file:") return;

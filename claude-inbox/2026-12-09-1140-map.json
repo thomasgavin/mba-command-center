@@ -1,0 +1,159 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-09T11:40:00.000Z",
+  "why": "Filed the facts from the 27D classmate guide, checked against INSEAD's own mail.",
+  "notes": [],
+  "changed": [],
+  "kb": [
+    {
+      "id": "k-exempt",
+      "group": "Courses and exemptions",
+      "ord": 70,
+      "shape": "cards",
+      "label": "Core exemption exams",
+      "body": "Registration closes 31 December at 10:00 Fontainebleau time, through the survey on the Programme Management tile. The P1 exams -- Financial Markets & Valuation, Financial Accounting, Uncertainty Data & Judgment -- are sat on campus on 7 January, closed book with no cheat sheet; the P2 exams and the P3 macroeconomics exam are sat during P1. At most three exemptions across the programme and no more than two in one period, and INSEAD recommends one per period. One sitting, no make-up outside a documented medical emergency, and no asking afterwards. Results are pass/fail within five to ten working days, a fail is not recorded on the transcript, and a pass can be taken as credit or swapped for an elective in P3 to P5.",
+      "cat": "study",
+      "at": "2026-12-09T11:40:00.000Z",
+      "when": "Register by 31 Dec 2026",
+      "w": "2026-12-31",
+      "rel": [
+        "k-launch",
+        "k-p1cores"
+      ]
+    },
+    {
+      "id": "k-launch",
+      "group": "Programme calendar",
+      "ord": 30,
+      "shape": "calendar",
+      "label": "Launch Week",
+      "body": "Fontainebleau, eleven days, and the schedules went up on the LMS on 6 December. 7 January is optional unless he is sitting an exemption exam: early registration and campus tours run 10:00 to 17:00 at Main Reception, with walk-in laptop setup. 8 January is the welcome day -- programme and careers kick-offs, the Dean's welcome and keynote, class photo, cocktail -- and the weekend after it is free. 11 to 15 January is by section, each doing the same sessions in a different order, with The Year Ahead and the PLDP kick-off on the 11th as the one session the whole class attends together. Student-led welcome activities run the evening of the 15th and on the 16th. P1 classes start on the 18th.",
+      "cat": "study",
+      "at": "2026-12-09T11:40:00.000Z",
+      "when": "07 - 17 January 2027",
+      "w": "2027-01-07",
+      "rel": [
+        "k-exempt",
+        "k-launchprep"
+      ],
+      "rows": [
+        {
+          "t": "Launch Week",
+          "a": "2027-01-07",
+          "b": "2027-01-17",
+          "k": "period"
+        }
+      ]
+    },
+    {
+      "id": "k-council",
+      "group": "Clubs and elections",
+      "ord": 80,
+      "shape": "timeline",
+      "label": "27D Student Council and Student Rep elections",
+      "body": "Nominations open Friday 8 January. Teams form and applications close Sunday 17 January for Student Council roles and 27 January for Student Representative roles, so the Council date is the one that binds. Team diversity is a stated requirement for the slates, which is why the teams form before the election rather than after it. The role deck and the election rules are on the Student Life tile.",
+      "cat": "life",
+      "at": "2026-12-09T11:40:00.000Z",
+      "when": "08 - 27 January 2027",
+      "w": "2027-01-08"
+    },
+    {
+      "id": "k-contacts",
+      "group": "Who to contact",
+      "ord": 90,
+      "shape": "cards",
+      "label": "Programme questions",
+      "body": "degree.programmes@insead.edu for anything about the programme itself: dates, registration, admin, documents. The December class officer for the Europe Campus is Stephanie Gabriel, stephanie.gabriel@insead.edu or +33 1 60 72 93 55, and she is the first stop for classes, absences and schedules; dclassofficers@insead.edu reaches both class officers. French visas and immigration is Amanda Heurteau at visas.fb@insead.edu. Student Life Fontainebleau, studentlife.fb@insead.edu, writes the supporting letters a French bank asks for.",
+      "cat": "life",
+      "at": "2026-12-09T11:40:00.000Z"
+    },
+    {
+      "id": "k-sections",
+      "group": "Courses and exemptions",
+      "ord": 70,
+      "shape": "cards",
+      "label": "Sections, study groups and the seating plan",
+      "body": "The Fontainebleau starters are split into four sections, E6 to E9, each with its own amphitheatre and assigned seats. Everyone is also in a study group of four to seven people, picked for a spread of nationality, background, experience and gender. Sections and groups hold for P1 and P2 and are reshuffled for P3 after the campus exchange process. INSEAD said in newsletter #14 that the allocation lands later in December; the lists and the P1 seating plan go up on the Programme Management tile.",
+      "cat": "study",
+      "at": "2026-12-09T11:40:00.000Z",
+      "when": "Late December 2026",
+      "w": "2026-12-28"
+    },
+    {
+      "id": "k-attend",
+      "group": "Courses and exemptions",
+      "ord": 70,
+      "shape": "cards",
+      "label": "Attendance is a credit rule, not a courtesy",
+      "body": "Attendance at every session of his own section is compulsory. Miss more than three sessions of a full-credit course, or more than two of a half-credit course, for any reason at all, and the course carries no credit; a double session counts as two. PLDP is stricter: missing more than one mandatory session fails the programme, reviewed case by case even with a medical certificate, and a coaching session not cancelled 24 hours ahead is simply lost. Each period's class schedule comes out about two weeks before it starts and classes can fall on evenings, Saturdays or public holidays, so travel booked earlier than that is booked blind.",
+      "cat": "study",
+      "at": "2026-12-09T11:40:00.000Z"
+    },
+    {
+      "id": "k-arr-habitation",
+      "group": "Arriving in Fontainebleau",
+      "ord": 35,
+      "shape": "list",
+      "label": "Home insurance is a legal requirement, not an option",
+      "body": "In France the tenant is required to insure the rental, and the landlord normally asks for the certificate at move-in -- so it is wanted on 3 January, not in the first quiet week after. The Fontainebleau Guide names Lemonade and Luko by Allianz Direct; both sell assurance habitation online in minutes.",
+      "cat": "life",
+      "at": "2026-12-09T11:40:00.000Z",
+      "when": "By 3 January 2027",
+      "w": "2027-01-03"
+    },
+    {
+      "id": "k-arr-anef",
+      "group": "Arriving in Fontainebleau",
+      "ord": 35,
+      "shape": "list",
+      "label": "Validate the VLS-TS on ANEF within three months",
+      "body": "The long-stay student visa has to be validated online on the French government's foreign nationals portal, ANEF, within three months of arriving. Student Life has a step-by-step guide on its LMS tile. Separately, INSEAD emails every student a survey at the start of the programme to collect immigration documents.",
+      "cat": "visa",
+      "at": "2026-12-09T11:40:00.000Z",
+      "when": "By 3 April 2027",
+      "w": "2027-04-03",
+      "item": "vls-validate"
+    },
+    {
+      "id": "k-arr-sim",
+      "group": "Arriving in Fontainebleau",
+      "ord": 35,
+      "shape": "list",
+      "label": "Mobile: eSIM before the flight, French plan after",
+      "body": "A travel eSIM for France or Europe, bought online before departure, means data the moment he lands. The operator shops are on rue Grande in Fontainebleau -- Free at 81, SFR at 77 to 79, Bouygues at 69, Orange at 32 rue des Sablons -- and the quickest local SIM is the Free self-service kiosk at the press shop, 101 rue Grande. Take the passport. French monthly plans are mostly sans engagement, so one can be cancelled on leaving.",
+      "cat": "life",
+      "at": "2026-12-09T11:40:00.000Z"
+    },
+    {
+      "id": "k-arr-health",
+      "group": "Arriving in Fontainebleau",
+      "ord": 35,
+      "shape": "list",
+      "label": "Getting seen by a doctor in Fonty",
+      "body": "Book GPs, dentists and specialists on Doctolib; French social security is not needed to use it. A GP visit, or a specialist on a GP's referral, is reimbursed in full under the Aon cover, claimed through the Aon app with the prescription and invoice; over-the-counter medicine is not covered. The hospital is Centre Hospitalier du Sud Seine-et-Marne, 55 boulevard du Marechal Joffre. The nearest pharmacy is Pharmacie de la Faisanderie, 6 rue de Grande Bretagne; pharmacies shut on Sundays and at night and the duty pharmacy is listed at monpharmacien-idf.fr. The campus nurse is in the library building opposite Security, Monday to Thursday 08:30 to 17:00, and the INSEAD Psychological Service is free and confidential.",
+      "cat": "life",
+      "at": "2026-12-09T11:40:00.000Z"
+    },
+    {
+      "id": "k-arr-weather",
+      "group": "Arriving in Fontainebleau",
+      "ord": 35,
+      "shape": "list",
+      "label": "January in Fontainebleau, and what that means for packing",
+      "body": "Highs around 6 degrees and lows around 2, with roughly a third of nights below freezing, plus drizzle, wind and morning frost. Sunrise is about 08:35 and sunset about 17:20, so early classes and evenings are walked or cycled in the dark. PLDP Day 2 of Launch Week is off campus and runs 07:45 to 23:00, which is a full day outside in the cold and possibly the wet: warm layers, a waterproof jacket, warm waterproof shoes, hat and gloves.",
+      "cat": "life",
+      "at": "2026-12-09T11:40:00.000Z"
+    },
+    {
+      "id": "k-arr-campus",
+      "group": "Arriving in Fontainebleau",
+      "ord": 35,
+      "shape": "list",
+      "label": "The free things on campus worth knowing on day one",
+      "body": "The fitness centre is free for students and partners -- register online, then bring the ID card; west wing behind the restaurant, open daily 06:30 to 22:00, with classes and a sauna, and bring a towel. Bikes are borrowed at Main Reception against the ID badge, the squash court books on TimeEdit, and the municipal pool next to campus gives student rates on the INSEAD card. The restaurant serves lunch 11:45 to 14:15 on weekdays, Freddy's Bar does evening meals until 21:30, and the Treehouse Bar at the Ermitage is open 18:00 to midnight.",
+      "cat": "life",
+      "at": "2026-12-09T11:40:00.000Z"
+    }
+  ]
+}
