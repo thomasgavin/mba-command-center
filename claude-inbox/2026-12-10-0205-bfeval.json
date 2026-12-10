@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-10T02:03:00.918Z",
+  "notes": [
+    {
+      "id": "claude-nudge-bfe-1796868180922",
+      "kind": "nudge",
+      "about": "bf-eval",
+      "round": 2,
+      "was": {
+        "status": "todo",
+        "due": "2026-12-02"
+      },
+      "from": "claude",
+      "state": "new",
+      "title": "Evaluation is blocking your LMS",
+      "body": "The Business Foundations evaluation was due on 2 December and is still not done. INSEAD locks your LMS until it is in, and that is where the P0 pre-reading sits, which is dated the 20th. - It takes a few minutes, so clear it today.",
+      "at": "2026-12-10T02:03:00.918Z",
+      "createdAt": "2026-12-10T02:03:00.918Z"
+    }
+  ],
+  "changed": []
+}
