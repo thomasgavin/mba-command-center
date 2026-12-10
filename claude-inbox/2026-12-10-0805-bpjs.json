@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-10T08:02:57.070Z",
+  "notes": [
+    {
+      "id": "claude-note-bpjs-1796889777074",
+      "itemId": "kitas-close",
+      "from": "claude",
+      "state": "new",
+      "title": "BPJS documents still missing",
+      "text": "Asrianus said on Monday that he had added your personal address and sent the BPJS documents, and you still cannot find them. You asked him again this morning to resend. - If nothing arrives tomorrow, ask him to send them over WhatsApp instead.",
+      "at": "2026-12-10T08:02:57.070Z",
+      "createdAt": "2026-12-10T08:02:57.070Z"
+    }
+  ],
+  "changed": []
+}
