@@ -2455,6 +2455,16 @@ var SEED=[
  {id:"amzn-oa",     t:"Amazon Launch online assessment",         k:"career",s:"done", p:"Critical", d:"2026-11-03", manual:true, doneAt:"2026-11-08", dep:["int-amzn-lux"],
    u:"https://account.amazon.jobs/en-US/applicant/jobs/10552888/summary",
    n:"Submitted 8 November, three weeks inside the 2 December expiry. Work simulation, work style and a career-preference survey, all scored against the Leadership Principles. The application is now complete and waiting on Amazon; what follows, if they move, is a recruiter interview, a writing exercise and a four-interview panel, which INSEAD\'s own session recap puts at four to six weeks end to end."},
+ /* He asked for this as a reminder at three in the morning on 12 December
+    and gave no link and no closing date, so the task carries neither -- an
+    invented deadline is the drift this board exists to prevent, and a `u`
+    pointing at the Luxembourg posting would be worse than none. Dated
+    tomorrow, which is the earlier half of his own "tomorrow or next week",
+    because a posting he has seen and not kept can close while he waits. It
+    is a separate task from int-amzn-lux rather than a note on it: that one
+    is done and a closed task carries no date anyone will be nudged about. */
+ {id:"int-amzn-uk", t:"Apply: Amazon Launch MBA intern, UK",          k:"career",s:"todo", p:"High", d:"2026-12-12", ef:"hours", dep:["cv"],
+   n:"A new UK posting he found himself; the link and the closing date are still to come from him. Two things to settle before applying: whether it accepts a December 2027 graduation, and that a UK internship needs Amazon to sponsor the Temporary Work visa, which is the longest lead of any route he is using."},
  {id:"int-ggl-fin", t:"Apply: Google Finance MBA intern, Dublin",      k:"career",s:"todo", p:"Low",  d:"2026-11-08", ef:"hours", dep:["int-ggl-ba"],
    u:"https://www.google.com/about/careers/applications/jobs/results/93402210922046150",
    n:"Only once the other Google applications are in. Finance is the weakest match to his CareerLeader profile; treat it as practice for the interview loop."},
@@ -5410,7 +5420,7 @@ var SEND_MS=20000;
    page compared the comment against its own constant, never agreed with
    itself, and told him on every pull that the cache would not let go -- a
    message about a cache, caused by a duplicate. */
-var BUILD="2026-12-11-1410";
+var BUILD="2026-12-11-2140";
 var verT=0;
 function checkBuild(announce){
   if(!window.fetch||location.protocol==="file:") return;
