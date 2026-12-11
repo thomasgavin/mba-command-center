@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-11T12:03:05.391Z",
+  "notes": [
+    {
+      "id": "claude-note-vls-1796990585391",
+      "itemId": "vls-validate",
+      "from": "claude",
+      "state": "new",
+      "title": "Immigration office shuts 18 Dec",
+      "text": "Amanda at INSEAD Fontainebleau wrote today: their immigration office is shut from 18 December to 3 January and she is back on the 4th. She will walk you through validating the visa after you arrive, and your three-month window is where the April date comes from. - She takes one-to-one calls, so book one in your first week.",
+      "at": "2026-12-11T12:03:05.391Z",
+      "createdAt": "2026-12-11T12:03:05.391Z"
+    }
+  ],
+  "changed": []
+}
