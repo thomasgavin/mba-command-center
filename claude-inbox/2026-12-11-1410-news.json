@@ -1,0 +1,72 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-11T14:10:00.000Z",
+  "why": "The overdue NEWS research pass: three finds against his targets, 11 December.",
+  "notes": [
+    {
+      "id": "claude-2026-12-11-1410-newspass",
+      "from": "claude",
+      "state": "new",
+      "title": "NEWS is back",
+      "text": "The weekly report has been skipping its NEWS research since October, so I ran the pass now: three finds are in the News section. The one with a door is Roland Berger's case competition, at Fontainebleau on 28 to 31 January. - Ask the Consulting Club in Launch Week whether 27D can still field a team.",
+      "at": "2026-12-11T14:10:00.000Z",
+      "createdAt": "2026-12-11T14:10:00.000Z"
+    }
+  ],
+  "changed": [],
+  "kb": [
+    {
+      "id": "k-news-rbcase",
+      "label": "Roland Berger's case competition is on his own campus, three weeks in",
+      "group": "NEWS: industry opportunities",
+      "ord": 25,
+      "shape": "cards",
+      "body": "The 32nd International MBA Case Competition is held at INSEAD Fontainebleau from 28 to 31 January 2027: teams of four first-year MBAs, a real case presented to a panel of business leaders, 4 000 euros to the winning team and 1 000 to the runner-up. Each school selects its own team and the posting says the winning team per school is named by the first week of November at the latest, which is before the 27D intake arrives, so the action is to ask the Consulting Club during Launch Week whether the class still has a route in rather than to apply directly. Source: Roland Berger's own posting.",
+      "cat": "work",
+      "at": "2026-12-11T14:10:00.000Z",
+      "createdAt": "2026-12-11T14:10:00.000Z",
+      "by": "claude",
+      "when": "28 to 31 January 2027",
+      "w": "2027-01-28",
+      "item": "news-rb-case",
+      "rel": [
+        "k-news-bcgcal"
+      ]
+    },
+    {
+      "id": "k-news-bcgcal",
+      "label": "BCG's INSEAD page already carries 27D dates, and his application window is next autumn",
+      "group": "NEWS: industry opportunities",
+      "ord": 25,
+      "shape": "cards",
+      "body": "BCG runs \"A Day in the Life of a Consultant\" for 27D in February 2027 and \"Demystifying the case\" for 27J and 27D in February or March. The full-time application window is set per class and his is not open yet: 26D's ran 24 August to 8 September 2026, so 27D's equivalent falls in the autumn of 2027. Two mechanics are worth knowing before February: the talent-portal profile has to be created with the INSEAD email address, and the application must be started from the unique link BCG emails or from the school career portal, never from the public careers page. Some offices require or recommend the local language, Paris among them, which bears on the third-language choice. Source: BCG's INSEAD on-campus page.",
+      "cat": "work",
+      "at": "2026-12-11T14:10:00.000Z",
+      "createdAt": "2026-12-11T14:10:00.000Z",
+      "by": "claude",
+      "when": "February 2027",
+      "w": "2027-02-01",
+      "rel": [
+        "k-news-why"
+      ]
+    },
+    {
+      "id": "k-news-revolut",
+      "label": "Revolut's 2027 graduate programme is not his, and the 2028 cycle is",
+      "group": "NEWS: industry opportunities",
+      "ord": 25,
+      "shape": "cards",
+      "body": "The Strategy & Operations Manager graduate programme takes 2025 to 2027 graduates with a STEM 2:1 and starts in March or September 2027, which a December 2027 graduation cannot reach; recruitment for this cycle ran July to December 2026 and is closing now. The equivalent 2028 intake opens around May 2027, during P3, for Barcelona, Madrid, Lisbon, London, Krakow or Dubai, with visa assistance and a first month of accommodation offered. This is the shape of the whole problem for a December graduate: the programme year is read off the start date, not the intake. Source: Revolut's own careers posting.",
+      "cat": "work",
+      "at": "2026-12-11T14:10:00.000Z",
+      "createdAt": "2026-12-11T14:10:00.000Z",
+      "by": "claude",
+      "when": "Opens around May 2027",
+      "w": "2027-05-01",
+      "rel": [
+        "k-news-bigtech"
+      ]
+    }
+  ]
+}
