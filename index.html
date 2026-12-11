@@ -2465,6 +2465,18 @@ var SEED=[
     is done and a closed task carries no date anyone will be nudged about. */
  {id:"int-amzn-uk", t:"Apply: Amazon Launch MBA intern, UK",          k:"career",s:"todo", p:"High", d:"2026-12-12", ef:"hours", dep:["cv"],
    n:"A new UK posting he found himself; the link and the closing date are still to come from him. Two things to settle before applying: whether it accepts a December 2027 graduation, and that a UK internship needs Amazon to sponsor the Temporary Work visa, which is the longest lead of any route he is using."},
+ /* Uber has no branded MBA campus programme to apply to -- the only
+    MBA-specific thing it runs is an MBA Internship Program with no detail
+    page, no timeline and no standing portal, so it surfaces as individual
+    postings when a team has a slot. SOAR, the rotational one, is APAC and
+    wants under a year of experience. That makes it a watch rather than an
+    application, and a watch needs a date or it is nothing: mid-January,
+    when summer-2027 MBA postings appear and he is on campus with the CDC
+    in reach. The Sunday NEWS pass carries the same watch, so this task is
+    the half he can see. */
+ {id:"uber-watch",  t:"Check Uber for an MBA or Strategy & Ops opening",  k:"career",s:"todo", p:"Medium", d:"2027-01-15", ef:"quick",
+   u:"https://jobs.uber.com/en/teams/emerging-talent/",
+   n:"Amsterdam is the EMEA hub and the function he wants sits there. Two things to look for: an EMEA MBA internship posting for summer 2027, and experienced-hire Strategy & Planning or Central Operations roles, which suit five years of presales better than a graduate programme. Ask the CDC whether Uber recruits at INSEAD."},
  {id:"int-ggl-fin", t:"Apply: Google Finance MBA intern, Dublin",      k:"career",s:"todo", p:"Low",  d:"2026-11-08", ef:"hours", dep:["int-ggl-ba"],
    u:"https://www.google.com/about/careers/applications/jobs/results/93402210922046150",
    n:"Only once the other Google applications are in. Finance is the weakest match to his CareerLeader profile; treat it as practice for the interview loop."},
@@ -5420,7 +5432,7 @@ var SEND_MS=20000;
    page compared the comment against its own constant, never agreed with
    itself, and told him on every pull that the cache would not let go -- a
    message about a cache, caused by a duplicate. */
-var BUILD="2026-12-11-2140";
+var BUILD="2026-12-11-2155";
 var verT=0;
 function checkBuild(announce){
   if(!window.fetch||location.protocol==="file:") return;

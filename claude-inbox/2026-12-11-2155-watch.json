@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-11T21:55:00.000Z",
+  "why": "Gavin asked for Uber to be watched. Updates k-news-watch with the standing watches.",
+  "notes": [],
+  "changed": [],
+  "kb": [
+    {
+      "id": "k-news-watch",
+      "label": "What the Sunday brief watches",
+      "group": "NEWS: industry opportunities",
+      "ord": 25,
+      "shape": "cards",
+      "cat": "work",
+      "body": "Every Sunday the weekly report carries a NEWS section: pre-MBA and in-programme opportunities researched against the target groups. Anything worth doing becomes a task titled [NEWS], drawn in magenta, with Accept and Reject on its card. A week with nothing says so rather than padding. This group is where the findings that are facts rather than tasks collect. Standing watches he has asked for by name: Uber, whose only MBA-specific thing is an MBA Internship Program with no detail page and no timeline, so it appears as individual postings rather than a cycle -- SOAR, the rotational programme, is APAC and wants under a year of experience, so it is not his; and the Amazon Launch UK posting he found on 12 December.",
+      "rel": [
+        "k-news-why"
+      ],
+      "item": "uber-watch",
+      "at": "2026-12-11T21:55:00.000Z",
+      "createdAt": "2026-10-07T12:20:00.000Z",
+      "by": "claude"
+    }
+  ]
+}
