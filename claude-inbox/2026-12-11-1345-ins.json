@@ -1,0 +1,34 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-11T13:45:00.000Z",
+  "why": "Gavin's signed Club 8 lease: insurance included, personal liability excluded. Corrects home-ins and k-arr-habitation.",
+  "notes": [
+    {
+      "id": "claude-2026-12-11-1345-club8ins",
+      "itemId": "home-ins",
+      "from": "claude",
+      "state": "new",
+      "title": "No home insurance needed",
+      "text": "Your Club 8 contract includes the building insurance and asks for no certificate at handover, so there is nothing to buy for the flat. It does exclude personal liability, so this task is now that instead. - Leave it until your French bank account is open; the cover normally comes bundled with one.",
+      "at": "2026-12-11T13:45:00.000Z",
+      "createdAt": "2026-12-11T13:45:00.000Z"
+    }
+  ],
+  "changed": [],
+  "kb": [
+    {
+      "id": "k-arr-habitation",
+      "group": "Arriving in Fontainebleau",
+      "ord": 35,
+      "shape": "list",
+      "label": "Club 8 includes the home insurance; personal liability it does not",
+      "body": "His signed Club 8 lease says the rent is all charges included and \"The insurance is included\": the building's cover carries fire and theft on his contents up to 5 000 euros, valuables excluded, and both the owner SCI Madozz and its insurer waive any claim against the tenant, so no assurance habitation is needed and no certificate is asked for at key handover. The same clause excludes personal liability -- responsabilite civile -- \"under no circumstances\", so that is the one cover to buy, usually bundled with a French bank account or a student mutuelle.",
+      "cat": "life",
+      "item": "home-ins",
+      "at": "2026-12-11T13:45:00.000Z",
+      "when": "By 10 January 2027",
+      "w": "2027-01-10"
+    }
+  ]
+}

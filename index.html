@@ -2279,11 +2279,18 @@ var SEED=[
  {id:"shipping",    t:"Shipping and baggage plan",                    k:"move",  s:"todo", p:"Medium",   d:"2026-12-15", ef:"multi",},
  {id:"bank-fr",     t:"Open French bank account",                     k:"move",  s:"todo", p:"Medium",  d:"2027-01-10", ef:"multi",
    n:"After arriving in Fontainebleau."},
- /* Not optional and not after the fact: in France the tenant is required to
-    insure the rental and the landlord asks for the certificate at move-in, so
-    the date is the day he arrives rather than a week into living there. */
- {id:"home-ins",    t:"Home insurance for Club 8",                    k:"move",  s:"todo", p:"High",     d:"2027-01-03", ef:"quick", dep:["club8-movein"],
-   n:"Assurance habitation. French law makes the tenant insure the rental and the landlord normally wants the certificate on the day. Lemonade and Luko by Allianz Direct both sell it online."},
+ /* His own contract settles this and narrows it, which is why the task is no
+    longer assurance habitation: Club 8's rent is "all charges included",
+    "The insurance is included", the building's cover carries fire and theft
+    on his contents to 5 000 euros, and both the owner and its insurer waive
+    recourse against the tenant -- so there is nothing to buy for the flat
+    and no certificate is asked for at handover. The one thing the contract
+    excludes, in those words, is personal liability, so that is the whole of
+    the task. Dated with the bank account rather than the day he lands:
+    liability cover normally comes bundled with a French account or a student
+    mutuelle, and buying it standalone from India would be paying twice. */
+ {id:"home-ins",    t:"Personal liability insurance",                 k:"move",  s:"todo", p:"Medium",   d:"2027-01-10", ef:"quick", dep:["club8-movein"],
+   n:"Responsabilite civile, not home insurance: his Club 8 contract includes the building cover and excludes personal liability. Usually bundled with a French bank account or a student mutuelle, otherwise 30 to 50 euros a year on its own."},
  {id:"fr-sim",      t:"French SIM or travel eSIM",                    k:"move",  s:"todo", p:"Medium",   d:"2027-01-03", ef:"quick",
    n:"A travel eSIM bought before the flight means data on landing, then a French plan once settled. The operator shops are on rue Grande in Fontainebleau and the plans are mostly sans engagement, so one can be cancelled on leaving. Take the passport."},
  {id:"housing-h2",  t:"Solve housing after 3 July 2027",              k:"move",  s:"todo", p:"High",     d:"2027-03-01", ef:"multi",
@@ -5391,7 +5398,7 @@ var SEND_MS=20000;
    page compared the comment against its own constant, never agreed with
    itself, and told him on every pull that the cache would not let go -- a
    message about a cache, caused by a duplicate. */
-var BUILD="2026-12-09-1140";
+var BUILD="2026-12-11-1345";
 var verT=0;
 function checkBuild(announce){
   if(!window.fetch||location.protocol==="file:") return;
