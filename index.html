@@ -2377,6 +2377,18 @@ var SEED=[
     are already done; what is left is the sending. */
  {id:"cdc-anchors",t:"Send your Career Anchor scores to Liesbeth",k:"career",s:"todo", p:"High",     d:"2026-11-23", ef:"quick", dep:["cdc-quests","cdc-coach1"],
    n:"Reply to her introduction mail with the scores on the Personal Summary tab of the CareerPlan workbook. Her rule is 48 hours before the session, which is the 25th."},
+ /* Two tasks out of one ask at four in the morning on 12 December: "remind
+    me to work on my cv and next coaching session deliverables - this or next
+    week". Split because they have different owners of the next step -- the CV
+    is his alone, the session needs a slot from CareerGlobe -- and because a
+    single task would be ticked on the easier half. Both dated next week, the
+    later half of "this or next", with the CV first: it is the input to the
+    session rather than a parallel errand, and Liesbeth's own rule is that
+    material reaches her 48 hours ahead. */
+ {id:"cv-product",  t:"Fill in the product CV's open numbers",            k:"career",s:"todo", p:"High",     d:"2026-12-16", ef:"hours", dep:["cv"],
+   n:"The rewritten draft is in the project files as CV-draft-product-strategy.md, framed for product and strategy rather than presales. What is left is the bracketed figures only he knows: platform volume on the Ingka rollout, a cost base behind the 13%, the CPXtra depot count and the combined APAC ARR."},
+ {id:"cdc-next",    t:"Book the next CDC session and do the follow-ups",   k:"career",s:"todo", p:"High",     d:"2026-12-18", ef:"quick", dep:["cdc-coach1"],
+   n:"First session was 25 November with Liesbeth Van Loock. Nothing in writing records what was agreed as next steps, so the list has to come from his own notes. Slots are booked on CareerGlobe; An Cao is the contact if it misbehaves. Her standing rule is that material reaches her 48 hours before a session."},
  /* The CDC's mail after the Kraft Heinz session: the company asked for a CV
     book of the students who attended, and the upload closes Monday at 09:00
     CET. That is a task rather than a line under the session, because it has a
@@ -5432,7 +5444,7 @@ var SEND_MS=20000;
    page compared the comment against its own constant, never agreed with
    itself, and told him on every pull that the cache would not let go -- a
    message about a cache, caused by a duplicate. */
-var BUILD="2026-12-11-2155";
+var BUILD="2026-12-11-2250";
 var verT=0;
 function checkBuild(announce){
   if(!window.fetch||location.protocol==="file:") return;
