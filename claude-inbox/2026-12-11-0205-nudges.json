@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-11T02:03:21.322Z",
+  "notes": [
+    {
+      "id": "claude-nudge-ins2-1796954601324",
+      "kind": "nudge",
+      "about": "insurance",
+      "round": 2,
+      "was": {
+        "status": "doing",
+        "due": "2026-12-10"
+      },
+      "from": "claude",
+      "state": "new",
+      "title": "Travel cover is now late",
+      "body": "The travel cover slipped its date yesterday. The health side is settled with Aon, so one purchase closes this task. - Buy it this morning.",
+      "at": "2026-12-11T02:03:21.322Z",
+      "createdAt": "2026-12-11T02:03:21.322Z"
+    },
+    {
+      "id": "claude-nudge-x360b-1796954601326",
+      "kind": "nudge",
+      "about": "pldp-x360",
+      "round": 1,
+      "was": {
+        "status": "doing",
+        "due": "2026-12-11"
+      },
+      "from": "claude",
+      "state": "new",
+      "title": "Observers close today",
+      "body": "Today is the last day to name your x360 observers. Your self-assessment is already in, so the nomination is the only piece left, and they get until 28 December to answer once you name them. - Add them under Add/Modify Observers.",
+      "at": "2026-12-11T02:03:21.322Z",
+      "createdAt": "2026-12-11T02:03:21.322Z"
+    }
+  ],
+  "changed": []
+}
