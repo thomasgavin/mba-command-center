@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-12T02:03:31.093Z",
+  "notes": [
+    {
+      "id": "claude-nudge-pre2-1797041011097",
+      "kind": "nudge",
+      "about": "prereads",
+      "round": 2,
+      "was": {
+        "status": "doing",
+        "due": "2026-12-20"
+      },
+      "from": "claude",
+      "state": "new",
+      "title": "Pre-reading is unblocked",
+      "body": "Your LMS is open now that the evaluation is cleared, so the P0 pre-reading is waiting. It is dated the 20th and it is a multi-day read, not an evening. - Pick one course and get through it this weekend.",
+      "at": "2026-12-12T02:03:31.093Z",
+      "createdAt": "2026-12-12T02:03:31.093Z"
+    }
+  ],
+  "changed": []
+}
