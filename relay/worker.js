@@ -625,6 +625,7 @@ export class Board {
        still pushes and still folds the blob above. */
     if(!db) return {items:0, notes:0};
     var who = by==="claude" ? "Claude" : "you";
+    var quiet = payload.op === "seed";
     var at  = payload.exportedAt || new Date().toISOString();
     var ch  = (payload.changed||[]).filter(function(c){ return c && c.id && !c.seed; });
     var sts = [], n = 0;
@@ -651,7 +652,11 @@ export class Board {
            (see `storedAsNow`). */
         if(was && (was.at||"") >= (c.at||"")) return;       /* this row is level or ahead */
         var now = Object.assign({}, was||{}, c);
-        HIST_FIELDS.forEach(function(f){
+        /* The one payload that writes no audit log. A seed is not a change to
+           the board -- it is the board arriving -- and seventy-three lines
+           saying a title appeared from nothing would bury the three or four a
+           day the log exists for. */
+        if(!quiet) HIST_FIELDS.forEach(function(f){
           var a = fieldOf(was, f.k), b = fieldOf(now, f.k);
           if(a===b) return;
           sts.push(db.prepare(

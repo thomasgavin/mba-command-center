@@ -1,17 +1,23 @@
-# The one-off that fills the database, and the check that it is the right
-# board. Run by hand, because it is run once -- and left here afterwards
+# The one-off that fills the database, and the check that what landed is the
+# board. Run by hand, because it is run once -- and left here afterwards,
 # because the next time anyone wants to know whether D1 and the board agree,
 # this is the job that answers it.
 #
-# It generates the SQL rather than reading a committed copy of it: a .sql file
-# holding the board is a second copy of the board, and a second copy is wrong
-# by the afternoon. relay/seed.mjs has the whole reasoning.
+# It posts to the relay rather than writing to D1 with wrangler. The
+# repository's CLOUDFLARE_API_TOKEN has no D1 permission (the API answers 7403)
+# and a seed that waits for a new token is a seed that waits. Going in through
+# /agent/reply needs nothing the deploy does not already have, every device
+# hears the rows arrive on its open socket, and the merge is exercised on the
+# way past rather than written behind its back.
+#
+# The payload is generated, never committed: a file holding the board is a
+# second copy of the board, and a second copy is wrong by the afternoon.
 name: Seed the database
 on:
   workflow_dispatch:
     inputs:
       write:
-        description: "Write to D1 (no = generate and verify only)"
+        description: "Post to the relay (no = build and compare only)"
         required: false
         default: "no"
 
@@ -29,46 +35,41 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Build the seed from SEED and the newest snapshot
+      - name: Build the seed from SEED and every snapshot in the repo
         run: |
           set -euo pipefail
-          node relay/seed.mjs > relay/seed.sql
-          wc -l relay/seed.sql
+          node relay/seed.mjs /tmp/seed
 
-      - name: Write it
+      - name: Post it
         if: ${{ inputs.write == 'yes' }}
-        working-directory: relay
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RELAY_URL: https://mba-cc-relay.thomasgavin777.workers.dev
+          AGENT_KEY: ${{ secrets.RELAY_AGENT_KEY }}
+          BOARD_KEY: ${{ secrets.RELAY_BOARD_KEY }}
         run: |
           set -euo pipefail
-          npx --yes wrangler@4 d1 execute mba-cc --remote --file=seed.sql
+          test -n "${AGENT_KEY:-}"
+          for f in /tmp/seed/[0-9]*.json; do
+            code=$(curl -sS -m 40 -o /tmp/out -w '%{http_code}' -X POST "$RELAY_URL/agent/reply" \
+              -H "X-Agent-Key: $AGENT_KEY" -H "X-Board-Key: ${BOARD_KEY:-}" \
+              -H 'Content-Type: application/json' --data-binary @"$f")
+            echo "$(basename "$f") -> HTTP $code $(head -c 120 /tmp/out)"
+            test "$code" = "200"
+          done
 
-      # Row counts first, because a seed that half ran is the failure that
-      # looks like success: the board loads, and three tasks are missing.
-      - name: Count what landed
+      # Through the relay, not through the database: /board is what the page
+      # will actually read, so it is the thing worth asserting on. A row that
+      # is right in D1 and wrong by the time it reaches a device is still wrong.
+      - name: Read the board back and compare it
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        working-directory: relay
+          RELAY_URL: https://mba-cc-relay.thomasgavin777.workers.dev
+          AGENT_KEY: ${{ secrets.RELAY_AGENT_KEY }}
+          BOARD_KEY: ${{ secrets.RELAY_BOARD_KEY }}
         run: |
           set -euo pipefail
-          npx --yes wrangler@4 d1 execute mba-cc --remote --json --command \
-            "SELECT (SELECT COUNT(*) FROM items) AS items, (SELECT COUNT(*) FROM notes) AS notes, (SELECT COUNT(*) FROM kb) AS kb, (SELECT COUNT(*) FROM news) AS news" \
-            > /tmp/counts.json
-          cat /tmp/counts.json
-
-      # And then the rows themselves. A count can match while every title is
-      # empty, which is exactly what a mis-mapped column does.
-      - name: Compare ten tasks against the board
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        working-directory: relay
-        run: |
-          set -euo pipefail
-          npx --yes wrangler@4 d1 execute mba-cc --remote --json --command \
-            "SELECT id,title,status,due,priority,effort,deleted,done_at,updated_at FROM items ORDER BY id" \
-            > /tmp/rows.json
-          node ../relay/seed-verify.mjs /tmp/rows.json /tmp/counts.json
+          code=$(curl -sS -m 40 -o /tmp/board.json -w '%{http_code}' \
+            -X POST "$RELAY_URL/agent/pull" -H "X-Agent-Key: $AGENT_KEY" \
+            -H "X-Board-Key: ${BOARD_KEY:-}")
+          echo "HTTP $code"
+          test "$code" = "200"
+          node relay/seed-verify.mjs /tmp/board.json /tmp/seed/expected.json

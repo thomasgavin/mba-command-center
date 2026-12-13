@@ -43,7 +43,16 @@ jobs:
             echo "No CLOUDFLARE_API_TOKEN yet, so there is nothing to migrate."
             exit 0
           fi
-          npx --yes wrangler@4 d1 migrations apply mba-cc --remote
+          # Not fatal, and this is the one place in this repository where a
+          # red step is downgraded to a warning on purpose. The token has no D1
+          # permission -- the API answers 7403, "not authorized to access this
+          # service" -- so this cannot run today, and a deploy that refuses to
+          # deploy the chat relay over a schema that is already applied is a
+          # worse failure than the one it is guarding against. The smoke test
+          # after the deploy is what actually proves the tables are there.
+          if ! npx --yes wrangler@4 d1 migrations apply mba-cc --remote; then
+            echo "::warning title=D1 migrations were not applied::Add D1 (Edit) to CLOUDFLARE_API_TOKEN. The smoke test below says whether the tables are there anyway."
+          fi
 
       - name: Deploy
         working-directory: relay
@@ -93,3 +102,29 @@ jobs:
             printf '%s' "$value" | npx --yes wrangler@4 secret put "$name"
             echo "$name pushed."
           done
+
+      # The deploy said "uploaded". That is not the same as "the board can be
+      # read", and the difference is a migration that never ran: the Worker
+      # does not create tables on the way past, so /board answers 500 and the
+      # page shows nothing. This asks it.
+      - name: Read the board back
+        env:
+          RELAY_URL: https://mba-cc-relay.thomasgavin777.workers.dev
+          AGENT_KEY: ${{ secrets.RELAY_AGENT_KEY }}
+          BOARD_KEY: ${{ secrets.RELAY_BOARD_KEY }}
+        run: |
+          set -uo pipefail
+          if [ -z "${AGENT_KEY:-}" ]; then
+            echo "No RELAY_AGENT_KEY, so there is nothing to ask with."
+            exit 0
+          fi
+          code=$(curl -sS -m 30 -o /tmp/pull.json -w '%{http_code}' -X POST "$RELAY_URL/agent/pull" \
+            -H "X-Agent-Key: $AGENT_KEY" -H "X-Board-Key: ${BOARD_KEY:-}")
+          echo "HTTP $code"
+          test "$code" = "200"
+          node -e '
+            var j = JSON.parse(require("fs").readFileSync("/tmp/pull.json","utf8"));
+            console.log("items "+j.changed.length+", notes "+j.notes.length+
+                        ", kb "+((j.kb||[]).length)+", news "+((j.news||[]).length));
+            if(!j.changed.length) throw new Error("the relay is serving an empty board");
+          '

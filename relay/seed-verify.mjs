@@ -1,103 +1,61 @@
-/* Did the right board land in the database?
-     node relay/seed-verify.mjs <rows.json> <counts.json>
+/* Is what the relay is serving the board?
+     node relay/seed-verify.mjs <board.json> <expected.json>
 
-   Both files are wrangler's `--json` output for a query. This rebuilds the
-   board the same way relay/seed.mjs does and compares what is in D1 against
-   it, field by field, for every task rather than for the ten the plan asked
-   for -- ten was the number a person would check by hand, and the whole point
-   of writing it down is that a machine does not get bored at eleven.
+   `board.json` is what /agent/pull answered -- the rows as they come back out
+   of D1, through the same code the page reads. `expected.json` is what
+   relay/seed.mjs believes the board is, written by the same run that built the
+   payloads, so there is one implementation of that and not two.
 
-   The failure it exists for is the one a row count cannot see: a column
-   mapped to the wrong field, so every title is empty and every count is
-   right. */
+   It compares every task rather than the ten a person would check by hand. The
+   failure it exists for is the one a row count cannot see: a column mapped to
+   the wrong field, so every title is empty and every count is right. */
 import { readFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
 
-var HERE = dirname(fileURLToPath(import.meta.url));
-var rowsFile = process.argv[2], countsFile = process.argv[3];
+var got = JSON.parse(readFileSync(process.argv[2], "utf8"));
+var want = JSON.parse(readFileSync(process.argv[3], "utf8"));
 var bad = 0;
 function ok(name, pass, detail){
   if(!pass) bad++;
   console.log((pass?"PASS  ":"FAIL  ")+name+(detail?"  "+detail:""));
 }
 
-/* wrangler wraps results as [{results:[...]}], and has changed that shape
-   before; dig for the first array of objects rather than trusting a path. */
-function results(file){
-  var j = JSON.parse(readFileSync(file, "utf8"));
-  var dig = function(x){
-    if(Array.isArray(x)){
-      if(x.length && typeof x[0] === "object" && x[0] && !Array.isArray(x[0]) && !("results" in x[0])) return x;
-      for(var i=0;i<x.length;i++){ var r = dig(x[i]); if(r) return r; }
-      return null;
-    }
-    if(x && typeof x === "object"){
-      if(Array.isArray(x.results)) return x.results;
-      for(var k of Object.keys(x)){ var r2 = dig(x[k]); if(r2) return r2; }
-    }
-    return null;
-  };
-  return dig(j) || [];
-}
+var rows = {};
+(got.changed||[]).forEach(function(r){ rows[r.id] = r; });
 
-/* The board as it ought to be, straight out of the generator, so there is one
-   implementation of "what the board is" and not two. */
-var sql = execFileSync(process.execPath, [join(HERE, "seed.mjs")], {maxBuffer:64*1024*1024}).toString();
-var want = {};
-sql.split("\n").filter(function(l){ return l.indexOf("INSERT OR REPLACE INTO items") === 0; })
-   .forEach(function(l){
-  var m = /VALUES \((.*)\);$/.exec(l);
-  if(!m) return;
-  /* split on commas outside quotes, '' being an escaped quote */
-  var vals = [], cur = "", q = false;
-  for(var i=0;i<m[1].length;i++){
-    var c = m[1][i];
-    if(q){
-      if(c==="'" && m[1][i+1]==="'"){ cur+="'"; i++; }
-      else if(c==="'"){ q=false; }
-      else cur+=c;
-    }else{
-      if(c==="'") q=true;
-      else if(c===",") { vals.push(cur); cur=""; }
-      else cur+=c;
-    }
-  }
-  vals.push(cur);
-  want[vals[0]] = {id:vals[0], title:vals[1], status:vals[3], priority:vals[4],
-                   due:vals[5], effort:vals[6], deleted:vals[14], done_at:vals[18],
-                   updated_at:vals[20]};
-});
+console.log("relay   items "+(got.changed||[]).length+", notes "+(got.notes||[]).length+
+            ", kb "+((got.kb||[]).length)+", news "+((got.news||[]).length)+", seq "+got.seq);
+console.log("board   items "+want.items.length+", notes "+want.notes+
+            ", kb "+want.kb+", news "+want.news);
 
-var rows = results(rowsFile), got = {};
-rows.forEach(function(r){ got[r.id] = r; });
+ok("every task on the board came back as a row",
+   (got.changed||[]).length === want.items.length,
+   "relay "+(got.changed||[]).length+", board "+want.items.length);
+ok("the map came back whole", (got.kb||[]).length === want.kb);
+ok("and so did the briefs", (got.news||[]).length === want.news);
+/* Notes are the one count that may legitimately differ: the window moves while
+   the job runs, and the relay prunes on its own clock. It must not be empty,
+   and it must not be more than the board had. */
+ok("the thread is there", (got.notes||[]).length > 0 && (got.notes||[]).length <= want.notes,
+   "relay "+(got.notes||[]).length+", board "+want.notes);
 
-var counts = results(countsFile)[0] || {};
-console.log("counts  "+JSON.stringify(counts));
-ok("every task in the board is a row in the database",
-   Object.keys(want).length === Object.keys(got).length,
-   "board "+Object.keys(want).length+", database "+Object.keys(got).length);
-ok("and the map came with it", (counts.kb|0) > 0, String(counts.kb));
-ok("and the briefs did too", (counts.news|0) > 0, String(counts.news));
-
-var same = 0, diffs = [];
-Object.keys(want).forEach(function(id){
-  var a = want[id], b = got[id];
-  if(!b){ diffs.push(id+": missing"); return; }
-  var fields = ["title","status","due","priority","effort","done_at","updated_at"];
-  var off = fields.filter(function(f){
-    var av = a[f] === "NULL" ? null : a[f];
-    var bv = (b[f] === undefined || b[f] === "") ? (b[f] === "" ? "" : null) : b[f];
-    if(av === null && bv === null) return false;
-    return String(av) !== String(bv);
+var F = ["title","track","status","priority","due","effort","doneAt","newsState","at"];
+var diffs = [], same = 0;
+want.items.forEach(function(w){
+  var g = rows[w.id];
+  if(!g){ diffs.push(w.id+": missing"); return; }
+  var off = F.filter(function(f){
+    var a = (w[f] === undefined || w[f] === "") ? null : w[f];
+    var b = (g[f] === undefined || g[f] === "") ? null : g[f];
+    return String(a) !== String(b);
   });
-  var adel = a.deleted === "1", bdel = !!b.deleted;
-  if(adel !== bdel) off.push("deleted");
-  if(off.length) diffs.push(id+": "+off.join(","));
+  ["manual","deleted","isNews","isDec"].forEach(function(f){ if(!!w[f] !== !!g[f]) off.push(f); });
+  if((w.amount||0) !== (g.amount||0)) off.push("amount");
+  if(JSON.stringify(w.deps||[]) !== JSON.stringify(g.deps||[])) off.push("deps");
+  if((w.brief||"") !== (g.brief||"")) off.push("brief");
+  if(off.length) diffs.push(w.id+": "+off.join(","));
   else same++;
 });
-ok("every field of every task matches", diffs.length === 0,
+ok("and every field of every one of them matches", diffs.length === 0,
    diffs.length ? JSON.stringify(diffs.slice(0, 12)) : same+" tasks");
 
 console.log("");
