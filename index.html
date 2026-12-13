@@ -2588,23 +2588,67 @@ var pending=null;
    an incoming change only lands if it is genuinely newer than what is here. */
 var touched={};
 
-function load(){
+/* ---------- where the board comes from ----------
+
+   It used to come from SEED. This file carried the baseline task list, every
+   device kept a diff against it in localStorage, and a payload travelled as
+   that diff -- which is why a task Claude created had to be an edit to this
+   file, and why putting one back had to travel as a marker meaning "whatever
+   the baseline says". There was no other way to say it.
+
+   The board is rows in the relay's database now, and /board serves them whole.
+   SEED is what a device starts from when it has never heard of the relay and
+   has nothing cached: a board that shows nothing until the network answers is
+   worse than one that shows the baseline for a second, and that second is the
+   only job it has left. It is never the merge baseline again and nothing
+   resolves against it. */
+var ROWF=["id","title","track","status","priority","due","deps","brief","url","amount",
+          "snoozes","origDue","manual","deleted","effort","doneAt","isNews","isDec","newsState"];
+function rowOf(i){
+  var o={}; ROWF.forEach(function(f){ o[f]=(i[f]===undefined)?null:i[f]; });
+  return o;
+}
+/* A row from anywhere -- the cache, /board, a payload -- becomes an item with
+   every field present. A missing field is not an empty one: a render that
+   reads `track` off a row that never carried it is a blank chip on six views,
+   so the defaults are here and in one place. */
+function itemOf(r){
+  var i={id:r.id, title:r.title||"", track:TRACKS[r.track]?r.track:"admin",
+         status:r.status||"todo", priority:PRI[r.priority]?r.priority:"Medium",
+         due:r.due||null, deps:Array.isArray(r.deps)?r.deps:[],
+         brief:r.brief||"", url:r.url||"", amount:r.amount||0,
+         snoozes:r.snoozes||0, origDue:r.origDue||null, manual:!!r.manual,
+         deleted:!!r.deleted, effort:r.effort||null, doneAt:r.doneAt||null,
+         isNews:!!r.isNews, isDec:!!r.isDec, newsState:r.newsState||null};
+  return i;
+}
+function seedItems(){
   SEED.forEach(function(s){
     items[s.id]={id:s.id,title:s.t,track:s.k,status:s.s,priority:s.p,due:s.d,
                  deps:s.dep||[],brief:s.n||"",url:s.u||"",amount:s.amt||0,snoozes:0,origDue:null,manual:false,deleted:false,
-                 effort:s.ef||null,
+                 effort:s.ef||null,doneAt:null,
                  /* `nw` is a SEED property like `amt`: it says this task came
-                    out of a NEWS pass rather than off his INSEAD list, and it
-                    never changes. `newsState` is his answer to it and does
-                    change, so that one is a diff field. */
+                    out of a NEWS pass rather than off his INSEAD list. It is a
+                    column on the row now like everything else. */
                  isNews:!!s.nw,isDec:!!s.dc,newsState:null};
   });
+}
+function load(){
   var st=null; try{ st=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){}
-  if(st&&st.items) Object.keys(st.items).forEach(function(k){
-    if(!items[k]) return;
-    var p=st.items[k];
-    Object.keys(p).forEach(function(f){ items[k][f]=p[f]; });
-  });
+  if(st&&st.rows){
+    Object.keys(st.rows).forEach(function(k){ items[k]=itemOf(st.rows[k]); });
+  }else{
+    /* No cache of rows: either a fresh install, or the first load of this
+       build on a device that has been keeping diffs. Both start from SEED, and
+       the second lays its diffs over the top exactly as the old load() did --
+       a device must not lose an edit of his on the way across. */
+    seedItems();
+    if(st&&st.items) Object.keys(st.items).forEach(function(k){
+      if(!items[k]) return;
+      var p=st.items[k];
+      Object.keys(p).forEach(function(f){ items[k][f]=p[f]; });
+    });
+  }
   /* .map(sane) on the way in as well, or a bad timestamp already in
      localStorage outlives the fix */
   notes=freshNotes(((st&&st.notes)||[]).map(sane));
@@ -2670,64 +2714,32 @@ function load(){
    twice. Rejecting also sets `deleted`, so a rejected item leaves every view
    through the path a deletion already takes and is still recoverable from
    Timeline -- nothing new had to learn how to hide a task. */
-var DFIELDS=["title","status","due","priority","snoozes","origDue","manual","deleted","effort","doneAt","newsState"];
+/* What a merge applies, which is now every field a row carries. It used to be
+   this shorter list, because the other fields -- the track, the brief, the
+   link, the amount, what it depends on -- lived in SEED and could only change
+   by a deploy. A row carries them, so a merge has to be able to apply them, and
+   a task Claude creates is a row arriving rather than an edit to this file.
+   It is deliberately derived from ROWF rather than typed out beside it: the
+   pair that failed silently for a week was `deleted` being in one list and not
+   the other, and a list that cannot disagree with itself cannot do that. */
+var DFIELDS=ROWF.filter(function(f){ return f!=="id"; });
 /* id -> the timestamp a merge just applied, consumed by the next save(). Without
    it save() sees a brand new diff and dates it "now", so taking the other
    device's change would make this device claim it as its own later edit. */
 var fromMerge={};
 
+/* SEED's last job: answering "what did this board look like before it had
+   heard from anybody". Nothing else reads it. */
 function seedOf(id){ for(var j=0;j<SEED.length;j++) if(SEED[j].id===id) return SEED[j]; return null; }
-function diffOf(i){
-  var s=seedOf(i.id), d={};
-  if(!s) return d;
-  if(i.title!==s.t) d.title=i.title;
-  if(i.status!==s.s) d.status=i.status;
-  if(i.due!==s.d) d.due=i.due;
-  if(i.priority!==s.p) d.priority=i.priority;
-  if(i.snoozes) d.snoozes=i.snoozes;
-  if(i.origDue) d.origDue=i.origDue;
-  if(i.manual) d.manual=true;
-  /* DFIELDS listed `deleted` from the first day and this did not produce it,
-     so a deleted task came back on the next load and never reached the other
-     device: DFIELDS governs the merge, diffOf governs what is ever saved, and
-     a field has to be in both. The check for it reloads the page, because an
-     in-memory assertion cannot see this at all. */
-  if(i.deleted) d.deleted=true;
-  if(i.effort!==(s.ef||null)) d.effort=i.effort;
-  if(i.doneAt) d.doneAt=i.doneAt;
-  if(i.newsState) d.newsState=i.newsState;
-  return d;
-}
-function sameDiff(a,b){
-  a=a||{}; b=b||{};
-  for(var n=0;n<DFIELDS.length;n++){ var f=DFIELDS[n]; if((a[f]===undefined?null:a[f])!==(b[f]===undefined?null:b[f])) return false; }
-  return true;
-}
-/* What a stored diff would be written as against the SEED in THIS build.
-   A SEED change rewrites every diff that mentioned the field it moved: once
-   Claude dates a task to the value he had already set, that value is the
-   baseline and `diffOf` stops emitting it, so two sparse diffs stop matching
-   although nothing on the board moved. `save()` read that as an edit and
-   stamped a stale value with a fresh clock -- which then beat the patch that
-   had just corrected the same task on the other device, and the Locus exit
-   date came back to the day he had dropped it on hours after it was fixed.
-   So compare what the two diffs RESOLVE to, never the diffs themselves. */
-function storedAsNow(k,had){
-  var sd=seedOf(k); if(!sd) return null;
-  var t={id:k,title:sd.t,status:sd.s,due:sd.d,priority:sd.p,snoozes:0,origDue:null,
-         manual:false,deleted:false,effort:sd.ef||null,doneAt:null,newsState:null};
-  DFIELDS.forEach(function(f){ if(had && had[f]!==undefined) t[f]=had[f]; });
-  return diffOf(t);
-}
-/* Put an item back to SEED and lay a stored diff over it. Used when another
-   tab's copy of an item is newer than this one's: the diff is partial, so the
-   item has to be reset first or a field the other tab cleared would survive. */
-function applyStored(k,d){
-  var sd=seedOf(k), i=items[k]; if(!sd||!i) return;
-  i.title=sd.t; i.status=sd.s; i.due=sd.d; i.priority=sd.p;
-  i.snoozes=0; i.origDue=null; i.manual=false; i.deleted=false; i.effort=sd.ef||null; i.doneAt=null; i.newsState=null;
-  DFIELDS.forEach(function(f){ if(d && d[f]!==undefined) i[f]=d[f]; });
-}
+/* `diffOf`, `sameDiff`, `storedAsNow` and `applyStored` were all one idea --
+   express the board as a diff against SEED -- and all four are gone with it.
+   The rule they existed to keep is still here and is simpler to say: a row
+   travels whole, and the clock on it decides. What `storedAsNow` was for in
+   particular cannot happen any more: a change to SEED used to rewrite every
+   diff that mentioned the field it moved, and a diff that changed while the
+   board stood still read as an edit and took a fresh clock. A row has no
+   baseline to be rewritten against. */
+
 /* Notes are append-only and merge by id, so two tabs can only ever disagree
    about whether one is answered -- and the richer answer wins, same rule the
    relay folds by. */
@@ -2748,41 +2760,50 @@ function unionNotes(mine,theirs){
    again -- held the state it loaded with, and the first ordinary save it made
    (a poll, a socket event, the clock repair; it saves on nearly everything)
    wrote that stale state straight over an edit made in the other tab. The edit
-   did not merely lose a race: the item vanished from the diff entirely and the
-   board showed its SEED value again on the next load.
+   did not merely lose a race: the item vanished from the store entirely and
+   the board showed its baseline value again on the next load.
    The clocks that already stop one DEVICE overwriting another are the whole
    answer; they were simply never applied to this device's own store. So: read
-   what is there now, and keep whichever side's item has the newer `touched`. */
+   what is there now, and keep whichever side's item has the newer `touched`.
+   What is written is the row itself now rather than a diff against SEED, which
+   takes one whole class of bug out of this function: there is no baseline that
+   can move under a stored value, so a save can no longer read "the baseline
+   changed" as "he edited this". */
 function save(){
   var prev=null; try{ prev=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){}
-  var pit=(prev&&prev.items)||{}, ptou=(prev&&prev.touched)||{}, now=new Date().toISOString(), out={};
+  var pit=(prev&&prev.rows)||{}, ptou=(prev&&prev.touched)||{}, now=new Date().toISOString(), out={};
   Object.keys(items).forEach(function(k){
-    if(!seedOf(k)) return;
-    var diff=diffOf(items[k]), had=pit[k];
-    if(Object.keys(diff).length){
-      /* only move the clock when the values really moved, or every save would
-         make this device look like the most recent authority on everything */
-      if(!had || !sameDiff(storedAsNow(k,had),diff)) touched[k]=fromMerge[k]||now;
-      out[k]=diff;
-    }else if(had && Object.keys(had).length){
-      /* back to its SEED value: that is an edit too, and it has to be able to
-         win against an older change sitting on the other device */
-      touched[k]=fromMerge[k]||now;
-    }
+    var row=rowOf(items[k]), had=pit[k];
+    /* Only move the clock when the values really moved, or every save would
+       make this device look like the most recent authority on everything.
+       An item with no stored row and no clock is the baseline arriving, not an
+       edit: a fresh install that cannot reach the relay holds SEED, and if
+       saving that stamped seventy-three rows with "now" the device would
+       outrank the server for ever and show the baseline after the relay came
+       back. So a row nobody has touched is stored with no clock at all, and
+       the first thing /board says about it wins. */
+    if(had && JSON.stringify(had)!==JSON.stringify(row)) touched[k]=fromMerge[k]||now;
+    else if(fromMerge[k]) touched[k]=fromMerge[k];
+    out[k]=row;
   });
   /* anything another tab has touched more recently than this one survives,
-     whether this tab has a diff for it or not */
+     whether this tab knows about that item or not */
   Object.keys(pit).forEach(function(k){
-    if(!seedOf(k)) return;
+    /* Not an item this save is carrying a merge for. A patch from Claude is
+       deliberately not clock-gated -- it is the answer to something he asked a
+       minute ago -- so it arrives with a clock that can be older than the one
+       this device already holds. Restoring the stored row over it would undo
+       the correction on the way to disk, which is the whole bug the clocks
+       were put in to prevent, running backwards. */
+    if(fromMerge[k]) return;
     var theirs=ptou[k]||null, mine=touched[k]||null;
-    if(theirs && (!mine || theirs>mine)){ out[k]=pit[k]; touched[k]=theirs; }
-  });
-  /* and a revert another tab made more recently has to survive too: it shows
-     up as a clock with no diff behind it, which is exactly what it is */
-  Object.keys(ptou).forEach(function(k){
-    if(!seedOf(k) || pit[k]) return;
-    var theirs=ptou[k], mine=touched[k]||null;
-    if(theirs && (!mine || theirs>mine)){ delete out[k]; touched[k]=theirs; }
+    if(theirs && (!mine || theirs>mine)){
+      out[k]=pit[k]; touched[k]=theirs;
+      /* and it has to reach the screen, not just the store: the stored row is
+         the whole item now, so a tab that is behind would otherwise show one
+         board and save another */
+      items[k]=itemOf(pit[k]);
+    }
   });
   fromMerge={};
   var merged=unionNotes(notes,(prev&&prev.notes)||[]);
@@ -2790,7 +2811,10 @@ function save(){
      happen: the other tab's newer nodes have to survive this tab's save */
   kb=unionKb(kb,(prev&&prev.kb)||[]);
   news=unionNews(news,(prev&&prev.news)||[]);
-  try{ localStorage.setItem(KEY,JSON.stringify({v:3,items:out,notes:merged,kb:kb,news:news,
+  /* v4: `rows` in place of `items`. The old key is kept rather than renamed
+     so a device migrates in place -- load() reads `items` once, lays those
+     diffs over SEED, and writes rows from then on. */
+  try{ localStorage.setItem(KEY,JSON.stringify({v:4,rows:out,notes:merged,kb:kb,news:news,
     saved:now,syncedAt:maxOf(syncedAt,prev&&prev.syncedAt),
     pending:pending||(prev&&prev.pending)||null,touched:touched,
     seen:unionSeen(seenF,prev&&prev.seen),
@@ -2848,12 +2872,14 @@ window.addEventListener("storage",function(e){
   if(e.key!==KEY || !e.newValue) return;
   var st=null; try{ st=JSON.parse(e.newValue); }catch(x){ return; }
   if(!st) return;
-  var pit=st.items||{}, ptou=st.touched||{}, moved=false;
+  var pit=st.rows||{}, ptou=st.touched||{}, moved=false;
   Object.keys(ptou).forEach(function(k){
-    if(!seedOf(k)) return;
     var theirs=ptou[k], mine=touched[k]||null;
     if(!theirs || (mine && theirs<=mine)) return;
-    applyStored(k,pit[k]||null); touched[k]=theirs; moved=true;
+    if(!pit[k]) return;
+    /* the whole row, not a diff laid over a baseline: there is nothing to lay
+       it over any more, and a row is what the other tab actually holds */
+    items[k]=itemOf(pit[k]); touched[k]=theirs; moved=true;
   });
   var before=notes.length, kbWas=kbStamp();
   notes=unionNotes(notes,st.notes||[]);
@@ -5278,6 +5304,59 @@ var URL_CAP=6000;   /* keep the prefilled URL comfortably under server limits */
 var RELAY="https://mba-cc-relay.thomasgavin777.workers.dev";
 var RELAY_KEY="";   /* public by definition; turns away bots, not readers */
 
+/* ---------- the passphrase ----------
+
+   RELAY_KEY above was never a secret and the comment has always said so: the
+   page carries it and the page is public source, so anything baked in here is
+   baked into a repository anyone can read. That was fine while the relay was a
+   mailman. It stopped being fine when the relay became the board's memory --
+   /state handed back seven days of chat to anyone who knew the address.
+
+   So there is a key that is never in this file. He types it once on each
+   device and it lives in that device's localStorage. A re-added Home Screen
+   icon is a fresh install and asks again, which is the cost of it being a
+   secret rather than a decoration.
+
+   `prompt` rather than a banner with a box in it, deliberately. A banner here
+   needs an input, a focus rule, 16px type so iOS does not zoom, and the
+   bottom bar hidden while the keyboard is up -- and the last control added to
+   a banner on this board existed, answered a click and was invisible, because
+   a rule written for a quieter day set `display:none` on it. A dialog the
+   browser draws cannot be clipped off the corner of anything. */
+var BK="mbacc_key", BKEY=null, asking=false;
+try{ BKEY=localStorage.getItem(BK)||null; }catch(e){}
+function bkHead(h){
+  h=h||{};
+  if(BKEY) h["X-Board-Key"]=BKEY;
+  if(RELAY_KEY) h["X-Relay-Key"]=RELAY_KEY;
+  return h;
+}
+/* 401 is the relay saying "not without the key", and it is the one failure
+   that must not be reported as "could not be reached" -- that wording cost six
+   days once, on a relay that was answering every single time. */
+function needKey(r){ return !!r && r.status===401; }
+function askKey(){
+  if(asking) return;
+  asking=true;
+  setTimeout(function(){
+    var v=null;
+    try{ v=window.prompt("Passphrase for this device.\n\nThe board asks once per device, and again if you re-add it to your Home Screen."); }catch(e){ v=null; }
+    asking=false;
+    if(v===null || !String(v).trim()){
+      toast("The board needs the passphrase before it can sync. Press Sync to try again.");
+      return;
+    }
+    BKEY=String(v).trim();
+    try{ localStorage.setItem(BK,BKEY); }catch(e){}
+    /* everything that was refused is retried at once: the board, the socket,
+       and anything that never left */
+    loadBoard(true);
+    if(WS){ try{ WS.close(); }catch(e){} WS=null; }
+    openWS();
+    flushUnsent();
+  },0);
+}
+
 /* Every entry carries `at`, the moment this device last changed that item, so
    the device reading it can merge per item instead of swallowing the lot.
    An item the owner put BACK to its SEED value ships as {id,at,seed:true}: the
@@ -5285,19 +5364,23 @@ var RELAY_KEY="";   /* public by definition; turns away bots, not readers */
    "this device never heard of that item" and so could never propagate.
    Items absent from this list carry no claim at all, which is what stops a
    device that is behind from overwriting one that is ahead. */
+/* What the last confirmed send carried, id -> clock. Deliberately not saved,
+   for the same reason `sentKb` is not: a fresh load re-sends every row once,
+   which the relay skips by construction (an equal clock is the same row
+   arriving again) and which is the safe direction to be wrong in. */
+var sentRows={};
 function changedItems(){
   var out=[];
   all().forEach(function(i){
-    if(!seedOf(i.id)) return;
-    var d=diffOf(i);
-    if(Object.keys(d).length){
-      out.push({id:i.id,title:i.title,status:i.status,due:i.due,priority:i.priority,
-                snoozes:i.snoozes,origDue:i.origDue,manual:!!i.manual,
-                effort:i.effort||null,deleted:!!i.deleted,newsState:i.newsState||null,
-                at:touched[i.id]||null});
-    }else if(touched[i.id]){
-      out.push({id:i.id,title:i.title,at:touched[i.id],seed:true});
-    }
+    var at=touched[i.id];
+    /* No clock means nobody has touched it on any device -- the baseline as it
+       came out of SEED. There is nothing to say about it, and saying it anyway
+       would be a device that has never synced claiming authority over one that
+       has. */
+    if(!at) return;
+    if(sentRows[i.id]===at) return;   /* already delivered, unchanged since */
+    var r=rowOf(i); r.at=at;
+    out.push(r);
   });
   return out;
 }
@@ -5306,8 +5389,11 @@ function fullPayload(){
     notes:notes, changed:changedItems(), kb:kb, news:news,
     open:live().sort(byDue).map(function(i){ return {id:i.id,title:i.title,track:i.track,status:i.status,due:i.due,daysLeft:dleft(i.due),priority:i.priority,blockedBy:depsOpen(i).map(function(d){return d;})}; })};
 }
-/* lean on purpose: the baseline task list already lives in SEED in this file,
-   so Claude rebuilds the full picture from SEED + changed. Only the deltas travel. */
+/* Lean on purpose, and the reason has changed with the board: it used to be
+   that the baseline lived in SEED, so only the deltas had to travel. The rows
+   are whole now, but only the rows this device has actually touched since its
+   last confirmed send go out -- which is the same sentence from the other end,
+   and still the thing that keeps a payload under the relay's cap. */
 /* Notes merge by id and are never dropped, so a note already answered does not
    need re-sending; it only made every file bigger and buried whatever was new.
    The two-day tail is for the other device: it may not have pulled yet when
@@ -5335,7 +5421,10 @@ function leanPayload(){
   var ks=kbStamp(), ns=newsStamp();
   builtKb=ks; builtNews=ns;
   var p={v:1,exportedAt:new Date().toISOString(),source:"MBA Command Center",
-    note:"Baseline is SEED in index.html; apply changed[] over it.",
+    /* It used to say "Baseline is SEED in index.html; apply changed[] over
+       it." That was true for as long as the board was a diff. A row carries
+       every field now, so there is nothing to apply it over. */
+    note:"Each entry of changed[] is a whole row. Newest `at` per id wins.",
     /* the relay names the file from this, so both routes stamp in the same zone
        and the newest-file sort on pull stays honest */
     stamp:stamp(),
@@ -5444,7 +5533,7 @@ var SEND_MS=20000;
    page compared the comment against its own constant, never agreed with
    itself, and told him on every pull that the cache would not let go -- a
    message about a cache, caused by a duplicate. */
-var BUILD="2026-12-11-2250";
+var BUILD="2026-12-13-0645";
 var verT=0;
 function checkBuild(announce){
   if(!window.fetch||location.protocol==="file:") return;
@@ -5526,8 +5615,7 @@ function relaySend(pay, json, quiet){
   var ids=out.map(function(x){ return x.id; });
   sending=true;
   if(!quiet) toast("Sending "+n+" note"+(n===1?"":"s")+"…");
-  var hd={"Content-Type":"application/json"};
-  if(RELAY_KEY) hd["X-Relay-Key"]=RELAY_KEY;
+  var hd=bkHead({"Content-Type":"application/json"});
   /* /send puts the note in the relay's log, which pushes it to the other device
      and starts Claude without a commit. A relay that has not been upgraded yet
      answers 404, and then the old route -- commit it into claude-inbox/ -- is
@@ -5572,7 +5660,9 @@ function relaySend(pay, json, quiet){
          looked: the relay answered every time, and what it said was that the
          payload was too big. A failure that misnames itself is worse than a
          silent one, so a refusal is quoted and a size is given a size. */
+      if(needKey(err)) askKey();
       var why=late?"the relay did not answer"
+            :(err&&err.status===401)?"this device has not been given the passphrase"
             :(err&&err.status===413)?("it is too big ("+Math.round(wire.length/1024)+"KB)")
             :((err&&err.j&&err.j.error)||"the relay could not be reached");
       if(quiet){
@@ -5871,7 +5961,61 @@ document.getElementById("notesBtn").addEventListener("click",openNotes);
 document.getElementById("newsBtn").addEventListener("click",openNews);
 /* Sync means "make this screen current", which includes the app itself: a
    stale home-screen copy was the thing that made a shipped fix look missing. */
-function syncNow(){ pullFromRepo(true); checkBuild(true); }
+/* ---------- the board, from the relay ----------
+
+   The one read that matters on a cold start. Everything the board holds -- the
+   tasks, the thread, the map, the briefs -- comes back in one answer, with the
+   sequence number the socket should then ask from, so a reload costs one read
+   and a short catch-up rather than a replay of a folder.
+
+   It goes through `mergePayload`, the same door a pulled file and a socket
+   event go through, which is what makes it safe to call at any moment: a
+   change made on this device while the relay was unreachable carries a newer
+   clock and survives the answer. Nothing here replaces the board; it merges
+   into it.
+
+   Not called on every return to the foreground: the whole board is a hundred
+   kilobytes and the socket already delivers anything that changed while the
+   page was away. Boot, the passphrase, and Sync. */
+var boardOK=false, boarding=false;
+function loadBoard(announce){
+  if(!RELAY||!window.fetch||location.protocol==="file:") return Promise.resolve(false);
+  if(boarding) return Promise.resolve(boardOK);
+  boarding=true;
+  return fetch(RELAY+"/board",{headers:bkHead(),cache:"no-store"})
+    .then(function(r){
+      if(needKey(r)){ askKey(); throw {quiet:true}; }
+      if(!r.ok) throw r;
+      return r.json();
+    })
+    .then(function(st){
+      if(!st||!Array.isArray(st.changed)) throw 0;
+      boardOK=true;
+      var did=mergePayload(st);
+      /* The socket asks for what happened after this. The higher of the two
+         wins: a page that has been open and applying events is ahead of the
+         state it just asked for, and winding it back would replay them. */
+      if(typeof st.seq==="number" && st.seq>relaySeq) relaySeq=st.seq;
+      kbCold=false;
+      save();
+      if(did) render();
+      if(announce) toast(did?"Caught up with the board.":"Already up to date.");
+      return true;
+    })
+    .catch(function(err){
+      if(!(err&&err.quiet) && announce)
+        toast("Could not reach the board. Showing what is on this device.");
+      return false;
+    })
+    .then(function(ok){ boarding=false; return ok; });
+}
+
+/* Sync is the board first and the folder only if the board could not be
+   reached: the repo is the fallback now, not the channel. */
+function syncNow(){
+  loadBoard(true).then(function(ok){ if(!ok) pullFromRepo(true); });
+  checkBuild(true);
+}
 document.getElementById("syncBtn").addEventListener("click",syncNow);
 
 /* Pull-to-sync. It arms only at the very top of the scroller, so it can never
@@ -6368,17 +6512,35 @@ function mergePayload(pay){
 
   var moved=0;
   changed.forEach(function(c){
-    var i=items[c.id], sd=seedOf(c.id);
-    if(!i||!sd) return;
+    if(!c||!c.id) return;
+    var i=items[c.id];
     /* a patch is deliberate and recent by construction, so it lands; a
        snapshot has to out-date what this device already holds */
     var theirs = c.at || pay.exportedAt, mine = touched[c.id]||null;
     if(!isPatch && mine && theirs <= mine) return;
 
-    if(c.seed){
+    if(!i){
+      /* A task this device has never heard of. That used to be impossible --
+         an item was in SEED or it did not exist, so a task Claude created meant
+         an edit to this file and a deploy -- and it is the whole point of the
+         row carrying every field: it can simply arrive. */
+      if(c.seed) return;                  /* nothing here to put back */
+      items[c.id]=itemOf(c);
+    }else if(c.seed){
+      /* A revert from a device still running the old build. It means "back to
+         SEED", and SEED is no longer what anything resolves against, so this is
+         the one payload that can only be honoured while the baseline still
+         carries the id. Nothing produces these any more. */
+      var sd=seedOf(c.id);
+      if(!sd) return;
       i.title=sd.t; i.status=sd.s; i.due=sd.d; i.priority=sd.p; i.snoozes=0; i.origDue=null; i.manual=false; i.deleted=false; i.effort=sd.ef||null; i.doneAt=null; i.newsState=null;
     }else{
-      DFIELDS.forEach(function(f){ if(c[f]!==undefined) i[f]=c[f]; });
+      DFIELDS.forEach(function(f){ if(c[f]!==undefined && c[f]!==null) i[f]=c[f]; });
+      /* null is a value for these three and absence is not: clearing a date,
+         a closing day or an answer has to travel. */
+      ["due","doneAt","newsState","origDue","effort"].forEach(function(f){ if(c[f]===null) i[f]=null; });
+      i.manual=!!(c.manual!==undefined?c.manual:i.manual);
+      i.deleted=!!(c.deleted!==undefined?c.deleted:i.deleted);
     }
     touched[c.id]=theirs; fromMerge[c.id]=theirs; moved++;
   });
@@ -6567,7 +6729,7 @@ function openWS(){
   if(WS && (WS.readyState===0 || WS.readyState===1)) return;
   clearTimeout(wsT); wsT=null;
   var url=RELAY.replace(/^http/,"ws")+"/ws?since="+(kbCold?0:relaySeq)+
-          (RELAY_KEY?"&key="+encodeURIComponent(RELAY_KEY):"");
+          (BKEY?"&key="+encodeURIComponent(BKEY):RELAY_KEY?"&key="+encodeURIComponent(RELAY_KEY):"");
   var w;
   try{ w=new WebSocket(url); }catch(e){ return retryWS(); }
   WS=w;
@@ -6807,7 +6969,7 @@ function sendDiag(){
   var line=layoutLine(), was="";
   try{ was=localStorage.getItem("mbacc_diag")||""; }catch(e){}
   if(line===was) return;
-  fetch(RELAY+"/diag",{method:"POST",headers:{"Content-Type":"application/json"},
+  fetch(RELAY+"/diag",{method:"POST",headers:bkHead({"Content-Type":"application/json"}),
     body:JSON.stringify({line:line, build:BUILD})})
     .then(function(r){ if(r.ok){ try{ localStorage.setItem("mbacc_diag",line); }catch(e){} } })
     .catch(function(){});
@@ -6823,8 +6985,13 @@ sendDiag();
 render();
 checkBuild(false);
 setView("over");
-pullFromRepo(false);   /* catch up with whatever another device published */
-openWS();              /* and stay caught up without asking again */
+/* The board comes from the relay, and the folder is tried only if it could not
+   be reached. That is the whole shape of this change: the repo is a backup and
+   a fallback, and the database is where the board lives. */
+loadBoard(false).then(function(ok){
+  openWS();            /* and stay caught up without asking again */
+  if(!ok) pullFromRepo(false);
+});
 flushUnsent();         /* and anything that never left the last session goes now */
 regSW();               /* the only way a nudge reaches a lock screen */
 /* a notification tapped from cold opens the thing it was about */

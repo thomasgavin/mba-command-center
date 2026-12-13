@@ -42,21 +42,51 @@ function ok(name, pass, detail) {
 
 /* the page with its two outbound calls pointed at this server, so a run
    exercises the board and not the network */
-function page() {
+function page(withRelay) {
   var t = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  t = t.replace(/var RELAY="[^"]*"/, 'var RELAY=""');
+  t = t.replace(/var RELAY="[^"]*"/,
+                withRelay ? 'var RELAY="http://127.0.0.1:' + PORT + '"' : 'var RELAY=""');
   t = t.replace(/var API="[^"]*"\+REPO\+"[^"]*"\+INBOX/,
                 'var API="http://127.0.0.1:' + PORT + '/contents"');
   return t;
 }
 
+/* What the stub relay is holding, and what the last device posted to it. The
+   board is read from /board now, so a check about how a device starts cannot
+   be written without a relay to start from. `served` of 503 is the relay being
+   down, which is the other half of the same question. */
+var served = null, lastSend = null, boardHits = 0;
 var server = http.createServer(function (req, res) {
   var u = req.url.split("?")[0];
   res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Board-Key, X-Relay-Key");
+  if (req.method === "OPTIONS") { res.statusCode = 204; return res.end(); }
   if (u === "/contents") { res.setHeader("Content-Type", "application/json"); return res.end("[]"); }
+  if (u === "/board") {
+    boardHits++;
+    res.setHeader("Content-Type", "application/json");
+    if (served === 503 || !served) { res.statusCode = 503; return res.end('{"error":"down"}'); }
+    return res.end(JSON.stringify(served));
+  }
+  if (u === "/diag" || u === "/push/key" || u === "/push/latest") {
+    res.setHeader("Content-Type", "application/json");
+    return res.end('{"ok":true,"key":"x"}');
+  }
   /* a relay that accepts everything, so the success path of an automatic send
-     can actually be exercised rather than only its failure */
-  if (u === "/send") { res.setHeader("Content-Type", "application/json"); return res.end('{"ok":true,"seq":1}'); }
+     can actually be exercised rather than only its failure. It keeps the body:
+     what one device actually puts on the wire is what the other device has to
+     be able to apply, and a check that makes the payload up itself is a check
+     that cannot see them disagree. */
+  if (u === "/send") {
+    var body = "";
+    req.on("data", function (d) { body += d; });
+    return req.on("end", function () {
+      try { lastSend = JSON.parse(body); } catch (e) { lastSend = null; }
+      res.setHeader("Content-Type", "application/json");
+      res.end('{"ok":true,"seq":1}');
+    });
+  }
+  if (u === "/relay.html") { res.setHeader("Content-Type", "text/html"); return res.end(page(true)); }
   /* sw.js is served as a real script or the browser refuses to register it --
      GitHub Pages gets this right, and a harness that does not cannot see the
      service worker at all */
@@ -112,13 +142,39 @@ async function open(width, seed) {
     if (!sessionStorage.getItem("seeded")) {
       sessionStorage.setItem("seeded", "1");
       var blob = Array.isArray(s) ? { notes: s } : s;
-      blob.v = 3; blob.notes = blob.notes || []; blob.changed = blob.changed || [];
+      blob.v = 4; blob.notes = blob.notes || []; blob.changed = blob.changed || [];
       blob.touched = blob.touched || {};
       localStorage.setItem("mbacc_v3", JSON.stringify(blob));
     }
   }, seed);
   await p.goto(URL_, { waitUntil: "load" });
   await p.waitForTimeout(600);
+  return { p: p, ctx: ctx, errs: errs };
+}
+
+/* The same page with RELAY pointed at this server, for the checks about where
+   the board comes from. Everything else runs with no relay at all, which is
+   what keeps the other four hundred assertions about the board and not about
+   the network. */
+async function openRelay(width, seed) {
+  var ctx = await browser.newContext({
+    viewport: { width: width, height: width < 720 ? 844 : 900 },
+    hasTouch: width < 720, isMobile: width < 720
+  });
+  var p = await ctx.newPage();
+  var errs = [];
+  p.on("console", function (m) {
+    if (m.type() === "error" && !/WebSocket|Failed to load resource/.test(m.text())) errs.push(m.text());
+  });
+  p.on("pageerror", function (e) { errs.push(String(e)); });
+  if (seed) await p.addInitScript(function (b) {
+    if (!sessionStorage.getItem("seeded")) {
+      sessionStorage.setItem("seeded", "1");
+      localStorage.setItem("mbacc_v3", JSON.stringify(b));
+    }
+  }, seed);
+  await p.goto(URL_ + "relay.html", { waitUntil: "load" });
+  await p.waitForTimeout(900);
   return { p: p, ctx: ctx, errs: errs };
 }
 
@@ -470,21 +526,42 @@ for (var w2 of [390, 1280]) {
   }, id11);
   ok("a deletion survives a reload", kept.deleted && kept.gone === 1, JSON.stringify(kept));
   ok("and so does effort", kept.effort === "wait", JSON.stringify(kept));
-  /* every field the merge knows about has to be a field save() can write */
+  /* Every field the merge applies has to be a field the store can hold. It
+     used to be the DFIELDS / diffOf pair, which is the pair that failed
+     silently for a week: `deleted` was in the merge list and diffOf never
+     emitted it, so a deletion came back on the next load. There is no diff any
+     more -- a row travels whole -- so the question is the same one asked of
+     the row: does a value set on an item survive being written and read back? */
   var holes = await s11.p.evaluate(function () {
-    var k = Object.keys(items)[0], i = items[k], s = seedOf(k), out = [];
+    var k = Object.keys(items)[0], out = [];
     DFIELDS.forEach(function (f) {
-      if (f === "snoozes" || f === "origDue") return;    /* only set by snoozing */
-      var was = i[f];
-      i[f] = (f === "due" ? "2099-01-01" : f === "effort" ? "multi"
-            : f === "status" ? "doing" : f === "priority" ? "Low"
-            : f === "title" ? "A renamed task" : true);
-      if (diffOf(i)[f] === undefined) out.push(f);
-      i[f] = was;
+      if (f === "deps") return;                  /* an array, checked on its own below */
+      var was = items[k][f];
+      var v = (f === "due" || f === "doneAt" || f === "origDue") ? "2099-01-01"
+            : f === "effort" ? "multi" : f === "status" ? "doing"
+            : f === "priority" ? "Low" : f === "title" ? "A renamed task"
+            : f === "track" ? "career" : f === "newsState" ? "accept"
+            : f === "snoozes" ? 3 : f === "amount" ? 999
+            : (f === "brief" || f === "url") ? "x" : true;
+      items[k][f] = v;
+      var back = itemOf(rowOf(items[k]))[f];
+      if (String(back) !== String(v)) out.push(f + ": " + JSON.stringify(back));
+      items[k][f] = was;
     });
     return out;
   });
-  ok("every DFIELD is one diffOf actually emits", holes.length === 0, JSON.stringify(holes));
+  ok("every field the merge applies survives the row it is stored as",
+     holes.length === 0, JSON.stringify(holes));
+  /* and the one that is an array */
+  var deps11 = await s11.p.evaluate(function () {
+    var k = Object.keys(items)[0], was = items[k].deps;
+    items[k].deps = ["a", "b"];
+    var back = itemOf(rowOf(items[k])).deps;
+    items[k].deps = was;
+    return back;
+  });
+  ok("including what a task depends on", JSON.stringify(deps11) === '["a","b"]',
+     JSON.stringify(deps11));
   await s11.ctx.close();
 }
 
@@ -603,7 +680,7 @@ for (var w2 of [390, 1280]) {
   await B.evaluate(function () { save(); });
   await B.waitForTimeout(300);
   var stored = await B.evaluate(function (k) {
-    return (JSON.parse(localStorage.getItem("mbacc_v3") || "null").items || {})[k] || null;
+    return (JSON.parse(localStorage.getItem("mbacc_v3") || "null").rows || {})[k] || null;
   }, K);
   ok("a stale tab's save does not wipe the other tab's edit",
      !!stored && stored.due === "2026-12-25" && stored.status === "done", JSON.stringify(stored));
@@ -623,15 +700,20 @@ for (var w2 of [390, 1280]) {
 
   /* a revert is an edit too, and it has to survive a stale tab the same way */
   await A.evaluate(function (k) {
-    var sd = seedOf(k); patch(k, { due: sd.d, status: sd.s, manual: false }, null, true);
+    /* back to where it started, without SEED: the board is rows now and the
+       test only needs the task out of the way of what follows */
+    patch(k, { due: "2027-06-01", status: "todo", manual: false }, null, true);
   }, K2);
   await A.waitForTimeout(300);
   await B.evaluate(function () { save(); });
   await B.waitForTimeout(300);
   var rev = await B.evaluate(function (k) {
-    return (JSON.parse(localStorage.getItem("mbacc_v3") || "null").items || {})[k] || null;
+    return (JSON.parse(localStorage.getItem("mbacc_v3") || "null").rows || {})[k] || null;
   }, K2);
-  ok("a revert survives a stale tab too", rev === null || rev.due === undefined, JSON.stringify(rev));
+  /* A row is always stored now, so a revert is the values coming back rather
+     than the entry disappearing: there is no diff to be absent. */
+  ok("a revert survives a stale tab too",
+     !!rev && rev.due === "2027-06-01" && rev.status === "todo", JSON.stringify(rev));
 
   /* notes are append-only, so neither tab may drop the other's */
   await A.evaluate(function () { addNote(null, "written in tab A", true); });
@@ -1044,7 +1126,7 @@ for (var cw of [390, 1280]) {
     return { wasClosed: !opened, swapped: swapped,
              live: items[id].title, head: document.getElementById("dTitle").textContent,
              back: document.getElementById("dTin").classList.contains("off"),
-             stored: JSON.parse(localStorage.getItem("mbacc_v3") || "{}").items[id].title };
+             stored: JSON.parse(localStorage.getItem("mbacc_v3") || "{}").rows[id].title };
   }, id23);
   ok("a card opens on the name, not on a field", ren.wasClosed, JSON.stringify(ren));
   /* the field takes the title's place: showing both is the same name twice */
@@ -4567,6 +4649,117 @@ var MAPSEED = { kb: [
      stranded.length === 0,
      JSON.stringify(stranded.slice(0, 8).map(function (id) { return id + " only in " + everywhere[id]; })));
 }
+
+/* ---- 48. where the board comes from ----
+   SEED was the board and localStorage held a diff against it. The board is rows
+   in the relay's database now, and this is the half of that change a browser
+   can see: the page asks /board, renders what comes back, keeps it for the next
+   cold start, and carries on from the cache when the relay cannot be reached.
+   Every assertion here is one of the three things the plan for this migration
+   asked to be checked. */
+{
+  var KB = "sbi-sanction";
+  served = {
+    exportedAt: new Date().toISOString(), source: "relay", seq: 412,
+    changed: [{ id: KB, title: "SBI sanction letter", track: "fin", status: "doing",
+                priority: "Critical", due: "2027-03-03", effort: "wait", deps: [],
+                brief: "From the database.", url: "", amount: 0, snoozes: 0,
+                origDue: null, manual: true, deleted: false, doneAt: null,
+                isNews: false, isDec: false, newsState: null,
+                at: "2026-12-13T05:00:00.000Z" },
+              /* a task that is in no SEED at all: the point of rows is that
+                 Claude can create one without this file being edited */
+              { id: "brand-new", title: "A task that was never in SEED", track: "career",
+                status: "todo", priority: "High", due: "2027-04-04", effort: "quick",
+                deps: [], brief: "Arrived as a row.", url: "", amount: 0, snoozes: 0,
+                origDue: null, manual: false, deleted: false, doneAt: null,
+                isNews: false, isDec: false, newsState: null,
+                at: "2026-12-13T05:00:00.000Z" }],
+    notes: [{ id: "n-board", createdAt: new Date(Date.now() - 3600000).toISOString(),
+              from: "claude", text: "This came down with the board.", title: "From D1" }],
+    kb: [{ id: "k-board", group: "Platforms", label: "D1", body: "The board lives here.",
+           at: "2026-12-13T05:00:00.000Z" }],
+    news: []
+  };
+  var hits0 = boardHits;
+  var s48 = await openRelay(390);
+  var got = await s48.p.evaluate(function (k) {
+    return { due: items[k].due, seedDue: (seedOf(k)||{}).d, brief: items[k].brief, made: !!items["brand-new"],
+             madeTitle: items["brand-new"] && items["brand-new"].title,
+             note: notes.some(function (n) { return n.id === "n-board"; }),
+             kb: kb.some(function (n) { return n.id === "k-board"; }),
+             seq: relaySeq,
+             stored: !!(JSON.parse(localStorage.getItem("mbacc_v3") || "{}").rows || {})[k] };
+  }, KB);
+  ok("the board is read from the relay, not from SEED",
+     got.due === "2027-03-03" && got.due !== got.seedDue, JSON.stringify(got));
+  ok("a task that is in no SEED arrives as a row",
+     got.made && got.madeTitle === "A task that was never in SEED", JSON.stringify(got));
+  ok("the thread and the map come down with it", got.note && got.kb, JSON.stringify(got));
+  ok("and the socket is told where to carry on from", got.seq === 412, String(got.seq));
+  ok("it asked for it exactly once", boardHits === hits0 + 1, String(boardHits - hits0));
+  ok("and it is kept for the next start", got.stored, JSON.stringify(got.stored));
+
+  /* The offline half: the same device, the relay down. A board that shows
+     nothing until the network answers would be worse than the SEED it
+     replaced. */
+  served = 503;
+  await s48.p.reload({ waitUntil: "load" });
+  await s48.p.waitForTimeout(800);
+  var off = await s48.p.evaluate(function (k) {
+    return { due: items[k].due, made: !!items["brand-new"], rows: Object.keys(items).length };
+  }, KB);
+  ok("with the relay down the cache is the board",
+     off.due === "2027-03-03" && off.made, JSON.stringify(off));
+  ok("and nothing else went missing with it", off.rows > 60, String(off.rows));
+  ok("no console errors through either", s48.errs.length === 0, s48.errs.join(" | "));
+  await s48.ctx.close();
+}
+
+/* ---- 49. an edit on one device reaches the other ----
+   Not a payload this file made up: what the first device actually put on the
+   wire is what the second one has to be able to apply, and a check that writes
+   the payload itself cannot see those two disagree. */
+{
+  served = {
+    exportedAt: new Date().toISOString(), source: "relay", seq: 500,
+    changed: [], notes: [], kb: [], news: []
+  };
+  var A49 = await openRelay(390), B49 = await openRelay(390);
+  lastSend = null;
+  var K49 = "poa-exec";
+  await A49.p.evaluate(function (k) { patch(k, { due: "2027-09-09", status: "doing" }); }, K49);
+  /* the automatic send is debounced, deliberately */
+  await A49.p.waitForTimeout(3600);
+  ok("the edit reaches the relay on its own", !!lastSend && Array.isArray(lastSend.changed),
+     JSON.stringify(lastSend && Object.keys(lastSend)));
+  var row49 = (lastSend && lastSend.changed || []).filter(function (c) { return c.id === K49; })[0];
+  ok("as the whole row, with its own clock",
+     !!row49 && row49.due === "2027-09-09" && row49.status === "doing" && !!row49.at,
+     JSON.stringify(row49));
+  ok("and no revert marker, because there is nothing to revert to",
+     (lastSend && lastSend.changed || []).every(function (c) { return !c.seed; }));
+  var seen49 = await B49.p.evaluate(function (pay) {
+    applyRemote(pay);
+    return { due: items[pay.changed[0] && "poa-exec"].due, status: items["poa-exec"].status };
+  }, lastSend);
+  ok("and the other device shows it", seen49.due === "2027-09-09" && seen49.status === "doing",
+     JSON.stringify(seen49));
+  /* and the way back: the second device, which is now level, must not push its
+     own older copy over the first one */
+  var back49 = await A49.p.evaluate(function (k) {
+    mergePayload({ exportedAt: new Date().toISOString(), notes: [],
+      changed: [{ id: k, title: items[k].title, status: "todo", due: "2026-01-01",
+                  at: "2026-01-01T00:00:00.000Z" }] });
+    return items[k].due;
+  }, K49);
+  ok("an older copy of the same row does not undo it", back49 === "2027-09-09", String(back49));
+  ok("no console errors on either device",
+     A49.errs.length === 0 && B49.errs.length === 0,
+     A49.errs.concat(B49.errs).join(" | "));
+  await A49.ctx.close(); await B49.ctx.close();
+}
+served = null;
 
 await browser.close();
 server.close();
