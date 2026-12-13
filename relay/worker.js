@@ -30,6 +30,11 @@
                 genuinely secret -- it is the only thing that may write a reply
                 or read the whole log.
      RELAY_KEY  optional; the page sends it, so it is public too. Bots only.
+     BOARD_KEY  the passphrase he types once per device. Unlike RELAY_KEY this
+                one is never in the page, which is the only reason it is worth
+                anything: it is what keeps the chat behind the address rather
+                than in front of it. Unset means open, so the Worker can be
+                deployed before the secret exists.
 */
 
 var REPO   = "thomasgavin/mba-command-center";
@@ -70,7 +75,7 @@ function cors(extra){
   var h = {
     "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, X-Relay-Key",
+    "Access-Control-Allow-Headers": "Content-Type, X-Relay-Key, X-Board-Key",
     "Access-Control-Max-Age": "86400"
   };
   if(extra) Object.keys(extra).forEach(function(k){ h[k]=extra[k]; });
@@ -246,6 +251,105 @@ async function writeInbox(env, base, body, label){
     }
   }
   return {ok:false, status:409, detail:"could not find a free filename"};
+}
+
+/* ---------- the database ----------
+
+   The board lives in D1 now: one row per task, one per note, one per map node,
+   one per brief. It was a single "snap" blob in Durable Object storage, folded
+   on every send and read whole by everything that wanted any of it -- which is
+   two different limits in one design. A Durable Object stores 128 KiB under one
+   key, which is the real ceiling the payload cap was measured against, and the
+   blob was growing towards it; and nothing could read one task without reading
+   the whole board, so a chat session after one instalment date was handed all
+   sixty rows.
+
+   The merge rule has not changed and must not. A patch is sparse, so the row is
+   READ, the patch is laid over it, and the result is written back -- and only
+   when the incoming clock is newer than the one the row already carries. That
+   is the same sentence `mergePayload` runs on the page and the same one fold()
+   ran against the blob. Only where the row comes from is different.
+
+   `db.batch()` is one round trip and one implicit transaction, which is what
+   keeps a fold of sixty items from being sixty round trips. BATCH caps how many
+   statements go in one of them: a payload may carry 200 changed items and the
+   plan for this schema said to stay well under fifty queries a call. */
+var BATCH = 40;
+
+/* field on the board  ->  column in `items`. Everything the board merges per
+   item is a column, because the read-modify-write above is the hot path and a
+   JSON blob cannot be read a field at a time. Anything not named here rides in
+   `extra`, so a field a later build invents survives the round trip rather than
+   being quietly dropped on the way through. */
+var ICOL  = {title:"title", track:"track", status:"status", priority:"priority",
+             due:"due", effort:"effort", brief:"brief", url:"url",
+             newsState:"news_state", origDue:"orig_due", doneAt:"done_at"};
+var INUM  = {amount:"amount", snoozes:"snoozes"};
+var IBOOL = {isNews:"is_news", isDec:"is_dec", deleted:"deleted", manual:"manual"};
+var IJSON = {deps:"deps"};
+/* Not fields: the id, the clock, who moved it, and the two markers a payload
+   carries about itself. */
+var INOT  = {id:1, at:1, by:1, seed:1, itemTitle:1};
+
+function colOf(f){ return ICOL[f]||INUM[f]||IBOOL[f]||IJSON[f]||null; }
+
+/* A row as the board speaks of it. `extra` comes back out flat, which is the
+   whole point of it: a build that understands a field finds it where it would
+   have been if this schema had named it. */
+function rowItem(r){
+  if(!r) return null;
+  var o = {id:r.id, at:r.updated_at||null, by:r.updated_by||null};
+  Object.keys(ICOL ).forEach(function(f){ if(r[ICOL[f]]!==null && r[ICOL[f]]!==undefined) o[f]=r[ICOL[f]]; });
+  Object.keys(INUM ).forEach(function(f){ if(r[INUM[f]]!==null && r[INUM[f]]!==undefined) o[f]=r[INUM[f]]; });
+  Object.keys(IBOOL).forEach(function(f){ o[f] = !!r[IBOOL[f]]; });
+  Object.keys(IJSON).forEach(function(f){
+    try{ o[f] = r[IJSON[f]] ? JSON.parse(r[IJSON[f]]) : []; }catch(e){ o[f]=[]; }
+  });
+  if(r.extra){
+    try{ var x=JSON.parse(r.extra); Object.keys(x).forEach(function(k){ if(o[k]===undefined) o[k]=x[k]; }); }catch(e){}
+  }
+  return o;
+}
+
+/* The columns a patch touches, and nothing else. An UPDATE that named every
+   column would turn a sparse patch into a whole-row replace, which is the bug
+   this file already shipped once against the blob: closing one task wrote four
+   rows into the audit log saying the title, the date, the priority and the
+   effort had each gone to "--". */
+function patchCols(c){
+  var set = {}, extra = null;
+  Object.keys(c||{}).forEach(function(f){
+    if(INOT[f]) return;
+    var col = colOf(f);
+    if(col===null){ (extra = extra||{})[f] = c[f]; return; }
+    if(IBOOL[f])      set[col] = c[f] ? 1 : 0;
+    else if(IJSON[f]) set[col] = JSON.stringify(c[f]||[]);
+    else if(INUM[f])  set[col] = (c[f]===null||c[f]===undefined) ? null : Number(c[f]);
+    else              set[col] = (c[f]===undefined) ? null : c[f];
+  });
+  return {set:set, extra:extra};
+}
+
+/* One statement per item, and it has to be an upsert: an item reaches the
+   relay for the first time as a patch like any other, and a pass that closes a
+   task Claude has just created must not need to know which of the two it is. */
+function upsert(db, id, set){
+  var cols = Object.keys(set);
+  if(!cols.length) return null;
+  var ins = ["id"].concat(cols);
+  var sql = "INSERT INTO items ("+ins.join(",")+") VALUES ("+ins.map(function(){ return "?"; }).join(",")+") "+
+            "ON CONFLICT(id) DO UPDATE SET "+cols.map(function(c){ return c+"=excluded."+c; }).join(",");
+  var st = db.prepare(sql);
+  return st.bind.apply(st, [id].concat(cols.map(function(c){ return set[c]; })));
+}
+
+/* Run a list of prepared statements in batches. An empty list is not an error
+   and must not become one: most folds carry notes and no changes, or the other
+   way round. */
+async function runAll(db, sts){
+  var out = sts.filter(function(s){ return !!s; });
+  for(var i=0;i<out.length;i+=BATCH) await db.batch(out.slice(i, i+BATCH));
+  return out.length;
 }
 
 /* ---------- the log ---------- */
@@ -433,8 +537,11 @@ export class Board {
     var snap = (await this.ctx.storage.get("snap")) || {items:{}, notes:{}, kb:{}};
     if(!snap.kb) snap.kb = {};
     if(!snap.news) snap.news = {};
-    var hist = (await this.ctx.storage.get("hist")) || [];
-    var who  = by==="claude" ? "Claude" : "you";
+    /* The audit log moved to the `history` table with the rest of the board.
+       It is written in foldDB() for the same reason it was written here: the
+       fold is the one place that still holds the previous value to diff
+       against. Keeping a second copy in this blob would be two logs that can
+       disagree. */
     (payload.changed||[]).forEach(function(c){
       if(!c || !c.id) return;
       var had = snap.items[c.id];
@@ -460,15 +567,6 @@ export class Board {
          "back to SEED" and the relay has no SEED to read, so the marker
          replaces the row rather than sitting on top of values it contradicts. */
       var now = c.seed ? c : Object.assign({}, had||{}, c);
-      HIST_FIELDS.forEach(function(f){
-        var a = fieldOf(had, f.k), b = fieldOf(now, f.k);
-        if(a===b) return;
-        if(hist.length < HIST_MAX) hist.push({
-          at: c.at || payload.exportedAt || new Date().toISOString(),
-          id: c.id, title: now.title || had&&had.title || c.id,
-          f: f.label, a: f.show(a), b: f.show(b), by: who
-        });
-      });
       snap.items[c.id] = now;
     });
     (payload.notes||[]).forEach(function(n){
@@ -502,8 +600,145 @@ export class Board {
       snap.news[n.id] = copy;
     });
     await this.ctx.storage.put("snap", snap);
-    await this.ctx.storage.put("hist", hist);
+    await this.foldDB(payload, by);
     return snap;
+  }
+
+
+  /* The same fold, against the database, and the one that counts from here on.
+     Per item: read the row, lay the sparse patch over it, write it back only if
+     the clock the patch carries is newer than the row's own. The audit log is
+     written here for the reason it has always been written in the fold -- this
+     is the one place every change passes through, from either device and from
+     Claude alike, and the only place that still holds the previous value to
+     diff against.
+
+     A `{id,at,seed:true}` revert is the one patch this cannot apply. It means
+     "put it back to SEED", and SEED is not the board any more: there is no
+     baseline here to go back to. The page stops sending them in the same ship
+     as this, so the only producer is a device still running the old build in
+     the minutes before it reloads itself. */
+  async foldDB(payload, by){
+    var db = this.env.DB;
+    /* Not bound yet -- the deploy that adds the binding is a separate one from
+       the deploy that ships this code. A relay with no database still logs,
+       still pushes and still folds the blob above. */
+    if(!db) return {items:0, notes:0};
+    var who = by==="claude" ? "Claude" : "you";
+    var at  = payload.exportedAt || new Date().toISOString();
+    var ch  = (payload.changed||[]).filter(function(c){ return c && c.id && !c.seed; });
+    var sts = [], n = 0;
+
+    if(ch.length){
+      var had = {};
+      for(var i=0;i<ch.length;i+=BATCH){
+        var part = ch.slice(i, i+BATCH).map(function(c){ return c.id; });
+        var sel = db.prepare("SELECT * FROM items WHERE id IN ("+
+                             part.map(function(){ return "?"; }).join(",")+")");
+        var q = await sel.bind.apply(sel, part).all();
+        (q.results||[]).forEach(function(r){ had[r.id] = rowItem(r); });
+      }
+      ch.forEach(function(c){
+        var was = had[c.id] || null;
+        /* Strictly newer, and the equals is the point. The board re-sends
+           every item it holds a change for on every message, each carrying the
+           clock it was last actually edited at -- so an equal clock is the
+           same row arriving again, not a second edit in the same millisecond.
+           Writing it anyway cost sixty row-writes a message against a free
+           plan that counts them, and the upsert is the one statement here that
+           is not free. `at` only moves when a value really moved, which is what
+           makes this safe: the page is careful about that for its own reasons
+           (see `storedAsNow`). */
+        if(was && (was.at||"") >= (c.at||"")) return;       /* this row is level or ahead */
+        var now = Object.assign({}, was||{}, c);
+        HIST_FIELDS.forEach(function(f){
+          var a = fieldOf(was, f.k), b = fieldOf(now, f.k);
+          if(a===b) return;
+          sts.push(db.prepare(
+            "INSERT INTO history (at,item_id,title,field,old_val,new_val,by_who) VALUES (?,?,?,?,?,?,?)"
+          ).bind(c.at||at, c.id, now.title || (was&&was.title) || c.id,
+                 f.label, f.show(a), f.show(b), who));
+        });
+        var pc = patchCols(c), set = pc.set;
+        /* Anything this schema does not name is kept, not dropped: `extra` is
+           recomputed off the resolved row so a field that arrived in an older
+           patch survives a newer one that says nothing about it. */
+        var ex = {};
+        Object.keys(now).forEach(function(k){ if(!INOT[k] && !colOf(k)) ex[k] = now[k]; });
+        if(Object.keys(ex).length) set.extra = JSON.stringify(ex);
+        set.updated_at = c.at || at;
+        set.updated_by = by === "claude" ? "claude" : "you";
+        sts.push(upsert(db, c.id, set));
+        n++;
+      });
+    }
+
+    /* A note is immutable except for being answered, so the richer copy wins --
+       the same rule the blob folded by, said in SQL. */
+    (payload.notes||[]).forEach(function(x){
+      if(!x || !x.id) return;
+      sts.push(db.prepare(
+        "INSERT INTO notes (id,created_at,author,task_id,body,answered) VALUES (?,?,?,?,?,?) "+
+        "ON CONFLICT(id) DO UPDATE SET "+
+        "body = CASE WHEN notes.answered=1 AND excluded.answered=0 THEN notes.body ELSE excluded.body END, "+
+        "answered = MAX(notes.answered, excluded.answered)"
+      ).bind(x.id, x.createdAt||at, x.from==="claude"?"claude":"you",
+             x.itemId||x.about||null, JSON.stringify(x), x.answered?1:0));
+    });
+
+    /* The map and the briefs: whole objects with their own clock, and newest
+       clock wins. The WHERE on the upsert is that rule -- an older copy
+       arriving late updates nothing rather than overwriting what is here. */
+    (payload.kb||[]).forEach(function(x){
+      if(!x || !x.id) return;
+      sts.push(db.prepare(
+        "INSERT INTO kb (id,body,updated_at) VALUES (?,?,?) "+
+        "ON CONFLICT(id) DO UPDATE SET body=excluded.body, updated_at=excluded.updated_at "+
+        "WHERE excluded.updated_at > COALESCE(kb.updated_at,'')"
+      ).bind(x.id, JSON.stringify(x), x.at||at));
+    });
+    /* `read` is a per-device flag and is stripped here exactly as the blob
+       stripped it: reading Sunday's report on the laptop says nothing about
+       the phone. */
+    (payload.news||[]).forEach(function(x){
+      if(!x || !x.id) return;
+      var copy = {}; Object.keys(x).forEach(function(k){ if(k!=="read") copy[k]=x[k]; });
+      sts.push(db.prepare(
+        "INSERT INTO news (id,body,updated_at) VALUES (?,?,?) "+
+        "ON CONFLICT(id) DO UPDATE SET body=excluded.body, updated_at=excluded.updated_at "+
+        "WHERE excluded.updated_at > COALESCE(news.updated_at,'')"
+      ).bind(x.id, JSON.stringify(copy), x.at||at));
+    });
+
+    await runAll(db, sts);
+    return {items:n, notes:(payload.notes||[]).length};
+  }
+
+  /* The whole board, as the page and the chat sessions read it. Notes are
+     windowed to the same seven days the board keeps, because the thread is a
+     conversation and not a record -- and an item carries no window at all: a
+     task closed in October is still a task. */
+  async boardState(){
+    var db = this.env.DB;
+    if(!db) return null;
+    var cut = new Date(Date.now()-KEEP_DAYS*86400000).toISOString();
+    var r = await db.batch([
+      db.prepare("SELECT * FROM items"),
+      db.prepare("SELECT body FROM notes WHERE created_at > ? ORDER BY created_at").bind(cut),
+      db.prepare("SELECT body FROM kb"),
+      db.prepare("SELECT body FROM news")
+    ]);
+    var blob = function(rows){
+      return (rows||[]).map(function(x){ try{ return JSON.parse(x.body); }catch(e){ return null; } })
+                       .filter(function(x){ return !!x; });
+    };
+    return {
+      seq: (await this.ctx.storage.get("seq")) || 0,
+      changed: (r[0].results||[]).map(rowItem),
+      notes: blob(r[1].results),
+      kb: blob(r[2].results),
+      news: blob(r[3].results)
+    };
   }
 
   /* The audit log, written out with the daily archive.
@@ -511,7 +746,12 @@ export class Board {
      written once and never edited again, and pruning is deleting a filename
      older than the window rather than rewriting a rolling file. */
   async writeHistory(){
-    var hist = (await this.ctx.storage.get("hist")) || [];
+    /* The lines wait in the `history` table now rather than in an array under
+       one storage key, and a day is deleted from it only once its file is
+       actually on disk -- which is the same promise the old `kept` list made,
+       said with rows. An entry whose write failed is still here on the next
+       archive. */
+    var hist = await this.histRows();
     if(!hist.length) return {days:0, lines:0};
     var days = {};
     hist.forEach(function(h){
@@ -519,7 +759,7 @@ export class Board {
       if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
       (days[d] = days[d] || []).push(h);
     });
-    var wrote = 0, lines = 0, kept = [];
+    var wrote = 0, lines = 0, done = [];
     for(var d of Object.keys(days).sort()){
       var rows = days[d].slice().sort(function(a,b){ return (a.at||"").localeCompare(b.at||""); });
       var body = "# "+d+"\n\n"+
@@ -549,11 +789,42 @@ export class Board {
          rather than abort the write and skip the prune behind it. */
       var r = null;
       try{ r = await commit(this.env, path, body, "History "+d, sha); }catch(e){ r = null; }
-      if(r && r.ok){ wrote++; lines += rows.length; }
-      else { kept = kept.concat(days[d]); }   /* try again on the next archive */
+      if(r && r.ok){
+        wrote++; lines += rows.length;
+        days[d].forEach(function(h){ if(h.rid) done.push(h.rid); });
+      }
+      /* otherwise the rows stay exactly where they are: the next archive
+         tries the day again */
     }
-    await this.ctx.storage.put("hist", kept);
+    await this.dropHist(done);
     return {days:wrote, lines:lines};
+  }
+
+  /* The audit log as the writer above wants it: oldest first, and carrying the
+     row id so a day that reached GitHub can be deleted and a day that did not
+     can be left alone. HIST_MAX is the stop it always was -- a relay that
+     cannot reach GitHub for a month must not read a million rows into memory
+     to find that out again. */
+  async histRows(){
+    var db = this.env.DB;
+    if(!db) return [];
+    var q = await db.prepare("SELECT * FROM history ORDER BY at, id LIMIT ?").bind(HIST_MAX).all();
+    return (q.results||[]).map(function(r){
+      return {rid:r.id, at:r.at, id:r.item_id, title:r.title,
+              f:r.field, a:r.old_val, b:r.new_val, by:r.by_who};
+    });
+  }
+  async dropHist(ids){
+    var db = this.env.DB;
+    if(!db || !ids || !ids.length) return 0;
+    var sts = [];
+    for(var i=0;i<ids.length;i+=BATCH){
+      var part = ids.slice(i, i+BATCH);
+      var st = db.prepare("DELETE FROM history WHERE id IN ("+part.map(function(){ return "?"; }).join(",")+")");
+      sts.push(st.bind.apply(st, part));
+    }
+    await runAll(db, sts);
+    return ids.length;
   }
 
   async readHistory(path){
@@ -589,6 +860,14 @@ export class Board {
       if(olderThan(KEEP_DAYS, snap.notes[k].createdAt)){ delete snap.notes[k]; dropped++; }
     });
     if(dropped) await this.ctx.storage.put("snap", snap);
+    /* The same window, in the table. /board already filters by it on the way
+       out, so this is housekeeping rather than correctness -- but a thread
+       nobody deletes is a table that only grows, and the one thing this board
+       is sure of about a note is that it is a message and not a record. */
+    if(this.env.DB){
+      var cut = new Date(Date.now()-KEEP_DAYS*86400000).toISOString();
+      try{ await this.env.DB.prepare("DELETE FROM notes WHERE created_at <= ?").bind(cut).run(); }catch(e){}
+    }
 
     /* Events age out on the same clock. A device further behind than the window
        falls back to the repo, which is exactly what the daily archive is for. */
@@ -657,13 +936,25 @@ export class Board {
      GitHub pull a working fallback instead of dead code. */
   async alarm(){
     await this.prune();
-    var snap = (await this.ctx.storage.get("snap")) || {items:{}, notes:{}, kb:{}};
-    var notes = Object.keys(snap.notes).map(function(k){ return snap.notes[k]; });
-    var items = Object.keys(snap.items).map(function(k){ return snap.items[k]; });
-    /* the map never expires: a note ages out at 7 days because it is a message,
-       and a fact he wrote down is the opposite of a message */
-    var kb    = Object.keys(snap.kb||{}).map(function(k){ return snap.kb[k]; });
-    var news  = Object.keys(snap.news||{}).map(function(k){ return snap.news[k]; });
+    /* Generated from the database, which is the board. The blob is still kept
+       up to date beside it for a week of clean runs, and it is what this falls
+       back to if the binding is missing -- an archive is the one thing here
+       that must not stop happening, because it is what keeps the GitHub pull a
+       working fallback rather than dead code. */
+    var st = null;
+    try{ st = await this.boardState(); }catch(e){ st = null; }
+    var notes, items, kb, news;
+    if(st){
+      notes = st.notes; items = st.changed; kb = st.kb; news = st.news;
+    }else{
+      var snap = (await this.ctx.storage.get("snap")) || {items:{}, notes:{}, kb:{}};
+      notes = Object.keys(snap.notes).map(function(k){ return snap.notes[k]; });
+      items = Object.keys(snap.items).map(function(k){ return snap.items[k]; });
+      /* the map never expires: a note ages out at 7 days because it is a
+         message, and a fact he wrote down is the opposite of a message */
+      kb    = Object.keys(snap.kb||{}).map(function(k){ return snap.kb[k]; });
+      news  = Object.keys(snap.news||{}).map(function(k){ return snap.news[k]; });
+    }
     if(notes.length || items.length || kb.length || news.length){
       var now = new Date();
       var body = JSON.stringify({
@@ -711,13 +1002,31 @@ export class Board {
       return new Response(null, {status:101, webSocket:pair[0]});
     }
 
+    /* Health, and nothing he has written. It used to hand back the backlog
+       too -- `?since=0` was seven days of chat to anyone who knew the address,
+       which is exactly the hole this route existed to help diagnose. The
+       catch-up lives on the socket and on /board, both of which take the
+       board key. What is left here is the half that is a measurement rather
+       than a message, and it is the half he actually reads: whether a run
+       started, how many devices are subscribed, what the push service said. */
     if(p === "/state"){
-      var s = Math.max(0, parseInt(u.searchParams.get("since")||"0", 10) || 0);
       return out(200, {seq:(await this.ctx.storage.get("seq"))||0,
         lastJob:(await this.ctx.storage.get("lastJob"))||null,
         devices:Object.keys((await this.ctx.storage.get("subs"))||{}).length,
         lastPush:(await this.ctx.storage.get("lastPush"))||null,
-        evs:await this.backlog(s)});
+        db:!!this.env.DB});
+    }
+
+    /* The whole board, for a device that is starting from nothing. The page
+       asks for this on load and then opens the socket at the sequence number
+       it answers with, so a reload costs one read and a short catch-up rather
+       than a replay of the folder. */
+    if(p === "/board"){
+      var st = await this.boardState();
+      if(!st) return out(503, {error:"no database bound"});
+      st.exportedAt = new Date().toISOString();
+      st.source = "relay";
+      return out(200, st);
     }
 
     /* What a device's layout actually resolved to. It used to be printed in
@@ -730,20 +1039,27 @@ export class Board {
       var d = await request.json();
       var line = String((d && d.line) || "").slice(0, 200);
       if(!line) return out(400, {error:"no line"});
-      var hd = (await this.ctx.storage.get("hist")) || [];
-      var last = null;
-      for(var i=hd.length-1; i>=0; i--) if(hd[i].f === "layout"){ last = hd[i]; break; }
-      if(!last || last.b !== line){
-        if(hd.length < HIST_MAX) hd.push({
-          at: new Date().toISOString(), id:"device", title:"This device",
-          f:"layout", a:"", b:line, by:"build "+String((d&&d.build)||"?").slice(0,24)
-        });
-        await this.ctx.storage.put("hist", hd);
+      /* "Has this device said this already" cannot be asked of the history
+         table: a row is deleted from it the moment its day reaches GitHub, so
+         the last line written is usually not there to compare against. It is
+         one small value in storage instead, which is what it always was in
+         effect -- the array it used to search was only ever read for this. */
+      var last = (await this.ctx.storage.get("lastDiag")) || null;
+      if(last !== line){
+        await this.ctx.storage.put("lastDiag", line);
+        if(this.env.DB){
+          try{
+            await this.env.DB.prepare(
+              "INSERT INTO history (at,item_id,title,field,old_val,new_val,by_who) VALUES (?,?,?,?,?,?,?)"
+            ).bind(new Date().toISOString(), "device", "This device", "layout", "", line,
+                   "build "+String((d&&d.build)||"?").slice(0,24)).run();
+          }catch(e){}
+        }
         /* Written through to the repo straight away rather than waiting for
            the daily archive. The whole point of this route is that a layout
            question gets answered from a file the same minute he opens the
-           board; a line sitting in Durable Object storage until midnight is
-           no better than no line at all. */
+           board; a line sitting in the database until midnight is no better
+           than no line at all. */
         try{ await this.writeHistory(); }catch(e){}
         await this.armArchive();
       }
@@ -821,7 +1137,18 @@ export class Board {
       return out(200, {ok:true, devices:Object.keys(subs).length});
     }
 
+    /* What a Claude run reads. Out of the database now, so the run and the
+       board are looking at the same rows -- a snapshot that had drifted from
+       what the page shows is how a pass writes a note about a task he has
+       already closed. The blob is the fallback while there is no binding. */
     if(p === "/agent/pull"){
+      var ap = await this.boardState();
+      /* Empty counts as absent here, not as an answer. There is a moment in
+         this migration -- the deploy is out, the one-off seed has not run yet
+         -- when the tables exist and hold nothing, and a run told the board is
+         empty would write notes about tasks that are merely not loaded. The
+         blob behind it is still being kept up to date for exactly this week. */
+      if(ap && ap.changed.length) return out(200, ap);
       var snap = (await this.ctx.storage.get("snap")) || {items:{}, notes:{}};
       return out(200, {
         seq:(await this.ctx.storage.get("seq"))||0,
@@ -878,7 +1205,28 @@ export default {
     var key = p === "/ws" ? u.searchParams.get("key") : request.headers.get("X-Relay-Key");
     if(env.RELAY_KEY && key !== env.RELAY_KEY) return out(403, {error:"bad relay key"});
 
-    if(p === "/ws" || p === "/state")
+    /* The board key, and the one thing on this Worker that is a secret from
+       everybody rather than from bots. RELAY_KEY could never be one: the page
+       carries it and the page is public source, so anything baked into it is
+       baked into a repository anyone can read. This one is never in the page.
+       It is a passphrase he types once per device, kept in that device's
+       localStorage, and it is the only thing standing between the address of
+       this Worker and seven days of his conversation.
+       Two routes stay open on purpose. /state is health and carries nothing he
+       wrote. /push/* is read by the service worker, which is woken by iOS with
+       no page and no localStorage to read a key out of -- and the most it ever
+       hands over is the one line the lock screen is already showing.
+       While BOARD_KEY is unset nothing changes, which is what lets the Worker
+       be deployed before the secret exists rather than after. */
+    if(env.BOARD_KEY && !(p === "/state" || p.indexOf("/push/") === 0)){
+      var bk = p === "/ws" ? u.searchParams.get("key") : request.headers.get("X-Board-Key");
+      /* 401 rather than 403: the page tells this apart from every other
+         failure and asks him for the passphrase, instead of saying the relay
+         could not be reached -- which is the lie that cost six days once. */
+      if(bk !== env.BOARD_KEY) return out(401, {error:"bad board key"});
+    }
+
+    if(p === "/ws" || p === "/state" || p === "/board")
       return board(env).fetch(new Request("https://do"+p+u.search, request));
 
     /* The push endpoints are the board's, not the job's: they take no secret,

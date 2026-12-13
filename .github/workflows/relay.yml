@@ -25,6 +25,26 @@ jobs:
         with:
           node-version: "22"
 
+      # Before the deploy, never after: the code being deployed reads tables
+      # that have to exist first, and a /board that answers 500 because the
+      # schema is one step behind is the worst half of a half-upgrade -- the
+      # board shows nothing and nothing on screen says why.
+      # It is the one copy of the schema. The Worker does not create tables on
+      # the way past, so a migration that was never applied fails loudly here
+      # rather than quietly serving an empty board.
+      - name: Apply the database migrations
+        working-directory: relay
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            echo "No CLOUDFLARE_API_TOKEN yet, so there is nothing to migrate."
+            exit 0
+          fi
+          npx --yes wrangler@4 d1 migrations apply mba-cc --remote
+
       - name: Deploy
         working-directory: relay
         env:
@@ -57,10 +77,14 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           GH_TOKEN: ${{ secrets.RELAY_GH_TOKEN }}
           AGENT_KEY: ${{ secrets.RELAY_AGENT_KEY }}
+          # The passphrase the board asks for once per device. Absent, the
+          # Worker is open exactly as it was, which is what lets this ship
+          # before he has chosen one.
+          BOARD_KEY: ${{ secrets.RELAY_BOARD_KEY }}
         run: |
           set -euo pipefail
           if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then exit 0; fi
-          for name in GH_TOKEN AGENT_KEY; do
+          for name in GH_TOKEN AGENT_KEY BOARD_KEY; do
             value="${!name:-}"
             if [ -z "$value" ]; then
               echo "No repository secret for $name, leaving the Worker's copy alone."

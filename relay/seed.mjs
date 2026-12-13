@@ -1,0 +1,176 @@
+/* Build the first contents of the database, once.
+     node relay/seed.mjs > relay/seed.sql
+     wrangler d1 execute mba-cc --remote --file=seed.sql
+
+   The board that exists the day this runs is not SEED and never was. SEED is
+   the baseline; what he has actually done to it lives as `changed[]` entries
+   in the files under claude-inbox/ and in whatever the relay is holding now.
+   A seed built from SEED alone would hand him back a board where a task he
+   closed in October is open again, which is the one failure this migration is
+   not allowed to have.
+
+   So: start from SEED, fold every `changed[]` over it by newest `at` per item
+   -- exactly the rule the page and the relay both merge by -- and write the
+   result out as rows. The map and the briefs come from the same files; they
+   have no baseline to be folded onto, so newest clock per id is the whole of
+   it.
+
+   It reads the repository rather than the network, because the cloud sessions
+   cannot reach workers.dev. A fresh snapshot taken by the runner (see
+   .github/workflows/relay-backup.yml) is dropped into backup/ and is read here
+   like any other file, so "the live board" is as current as the last backup
+   rather than as current as the last daily archive. */
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+var ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+/* SEED is a literal in index.html and there is no second copy of it. Slicing
+   the text and evaluating that one array keeps it that way: a duplicate of
+   sixty tasks in a .json beside it would be out of date by the afternoon. */
+function seed(){
+  var src = readFileSync(join(ROOT, "index.html"), "utf8");
+  var a = src.indexOf("\nvar SEED=[");
+  if(a < 0) throw new Error("SEED is not where it was");
+  var b = src.indexOf("\n];", a);
+  if(b < 0) throw new Error("SEED does not end where it should");
+  var body = src.slice(a + "\nvar SEED=".length, b + 2);
+  return (0, eval)("(" + body + ")");
+}
+
+/* The same shape `load()` builds in the page, so what goes into the database is
+   what the board would have shown. */
+function baseline(){
+  var items = {};
+  seed().forEach(function(s){
+    items[s.id] = {
+      id:s.id, title:s.t, track:s.k, status:s.s, priority:s.p, due:s.d,
+      deps:s.dep||[], brief:s.n||"", url:s.u||"", amount:s.amt||0,
+      snoozes:0, origDue:null, manual:false, deleted:false,
+      effort:s.ef||null, doneAt:null,
+      isNews:!!s.nw, isDec:!!s.dc, newsState:null, at:null
+    };
+  });
+  return items;
+}
+
+var DF = ["title","status","due","priority","snoozes","origDue","manual",
+          "deleted","effort","doneAt","newsState"];
+
+function files(){
+  var out = [];
+  [["claude-inbox", /\.json$/], ["backup", /\.json$/]].forEach(function(p){
+    var dir = join(ROOT, p[0]);
+    if(!existsSync(dir)) return;
+    readdirSync(dir).forEach(function(n){
+      if(!p[1].test(n)) return;
+      try{ out.push({name:p[0]+"/"+n, pay:JSON.parse(readFileSync(join(dir, n), "utf8"))}); }
+      catch(e){ }
+    });
+  });
+  return out;
+}
+
+var items = baseline(), kb = {}, news = {}, notes = {}, seen = 0, skipped = {};
+var SEEDOF = baseline();   /* a second untouched copy, for reverts */
+
+files().sort(function(a,b){
+  return String(a.pay.exportedAt||"").localeCompare(String(b.pay.exportedAt||""));
+}).forEach(function(f){
+  var pay = f.pay;
+  if(!pay || typeof pay !== "object") return;
+  seen++;
+  (pay.changed||[]).forEach(function(c){
+    if(!c || !c.id) return;
+    var i = items[c.id];
+    /* An id SEED no longer carries is a task he retired. The page drops it on
+       load for the same reason: there is nothing for the change to be a change
+       to. */
+    if(!i){ skipped[c.id] = (skipped[c.id]||0)+1; return; }
+    var theirs = c.at || pay.exportedAt || "";
+    if(i.at && theirs <= i.at) return;
+    if(c.seed){
+      /* back to the baseline: the one patch that replaces rather than merges */
+      var s = SEEDOF[c.id];
+      DF.forEach(function(k){ i[k] = s[k]; });
+    }else{
+      DF.forEach(function(k){ if(c[k] !== undefined) i[k] = c[k]; });
+    }
+    i.at = theirs;
+  });
+  (pay.notes||[]).forEach(function(n){
+    if(!n || !n.id) return;
+    var had = notes[n.id];
+    if(had && had.answered && !n.answered) return;
+    notes[n.id] = n;
+  });
+  (pay.kb||[]).forEach(function(n){
+    if(!n || !n.id) return;
+    var had = kb[n.id];
+    if(!had || (n.at||"") > (had.at||"")) kb[n.id] = n;
+  });
+  (pay.news||[]).forEach(function(n){
+    if(!n || !n.id) return;
+    var had = news[n.id];
+    if(!had || (n.at||"") > (had.at||"")) news[n.id] = n;
+  });
+});
+
+/* ---------- out as SQL ---------- */
+function q(v){
+  if(v === null || v === undefined) return "NULL";
+  if(typeof v === "number") return String(v);
+  if(typeof v === "boolean") return v ? "1" : "0";
+  return "'" + String(v).replace(/'/g, "''") + "'";
+}
+var L = [];
+L.push("-- Generated by relay/seed.mjs. Do not edit, and do not commit it:");
+L.push("-- it is a copy of the board, and a second copy of the board is a copy");
+L.push("-- that is wrong by the afternoon.");
+L.push("BEGIN TRANSACTION;");
+
+var ICOLS = ["id","title","track","status","priority","due","effort","deps","brief","url",
+             "amount","is_news","is_dec","news_state","deleted","snoozes","orig_due",
+             "manual","done_at","extra","updated_at","updated_by"];
+Object.keys(items).sort().forEach(function(k){
+  var i = items[k];
+  var vals = [i.id, i.title, i.track, i.status, i.priority, i.due, i.effort,
+              JSON.stringify(i.deps||[]), i.brief, i.url, i.amount,
+              i.isNews?1:0, i.isDec?1:0, i.newsState, i.deleted?1:0, i.snoozes||0,
+              i.origDue, i.manual?1:0, i.doneAt, null,
+              /* An item nobody has touched still needs a clock, or the first
+                 payload that mentions it would win by default and a device
+                 three weeks behind could put its own idea of the board back.
+                 The baseline's clock is the baseline's own date. */
+              i.at || "2026-10-01T00:00:00.000Z", "you"];
+  L.push("INSERT OR REPLACE INTO items ("+ICOLS.join(",")+") VALUES ("+vals.map(q).join(",")+");");
+});
+
+var cut = new Date(Date.now()-7*86400000).toISOString();
+var nkept = 0;
+Object.keys(notes).sort().forEach(function(k){
+  var n = notes[k];
+  if((n.createdAt||"") <= cut) return;        /* the thread is a seven-day window */
+  nkept++;
+  L.push("INSERT OR REPLACE INTO notes (id,created_at,author,task_id,body,answered) VALUES ("+
+    [n.id, n.createdAt, n.from==="claude"?"claude":"you", n.itemId||n.about||null,
+     JSON.stringify(n), n.answered?1:0].map(q).join(",")+");");
+});
+Object.keys(kb).sort().forEach(function(k){
+  var n = kb[k];
+  L.push("INSERT OR REPLACE INTO kb (id,body,updated_at) VALUES ("+
+    [n.id, JSON.stringify(n), n.at||null].map(q).join(",")+");");
+});
+Object.keys(news).sort().forEach(function(k){
+  var n = news[k], copy = {};
+  Object.keys(n).forEach(function(f){ if(f!=="read") copy[f]=n[f]; });
+  L.push("INSERT OR REPLACE INTO news (id,body,updated_at) VALUES ("+
+    [n.id, JSON.stringify(copy), n.at||null].map(q).join(",")+");");
+});
+L.push("COMMIT;");
+
+process.stdout.write(L.join("\n")+"\n");
+process.stderr.write("files "+seen+", items "+Object.keys(items).length+
+  " (ignored changes for retired ids: "+(Object.keys(skipped).sort().join(" ")||"none")+"), notes "+nkept+
+  ", kb "+Object.keys(kb).length+", news "+Object.keys(news).length+"\n");

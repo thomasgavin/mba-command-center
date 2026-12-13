@@ -16,3 +16,13 @@ class_name = "Board"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Board"]
+
+# The board itself: one row per task, note, map node and brief. The id is an
+# identifier and not a credential -- it unlocks nothing without an API token --
+# but wrangler needs it here, so it is in the file like the Worker's name.
+# The schema is relay/migrations/, applied by the deploy before it deploys.
+[[d1_databases]]
+binding = "DB"
+database_name = "mba-cc"
+database_id = "01fe27e8-30c2-46a2-bccf-15fa6c5191c0"
+migrations_dir = "migrations"

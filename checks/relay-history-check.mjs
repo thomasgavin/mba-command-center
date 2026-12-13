@@ -3,6 +3,9 @@
    The relay is the one part of this repo a browser check cannot reach, and the
    log is the one part of the relay that writes to the repo on its own. */
 import { Board } from "../relay/worker.js";
+import { mkDB } from "./d1stub.mjs";
+import { fileURLToPath } from "node:url";
+var SCHEMA = fileURLToPath(new URL("../relay/migrations/0001_init.sql", import.meta.url));
 
 var bad = 0;
 function ok(name, pass, detail){
@@ -47,27 +50,37 @@ function mkBoard(){
     list: async o=>{ var m=new Map(); for(var [k,v] of store) if(k.startsWith(o.prefix)) m.set(k,v); return m; },
     setAlarm: async ()=>{}, getAlarm: async ()=>null
   }, acceptWebSocket(){}, };
-  return new Board(ctx, {GH_TOKEN:"t"});
+  /* The log lives in the `history` table now, so every board in here needs a
+     database. A Board with no DB binding is a different code path on purpose
+     -- the relay keeps working without one -- and it is checked on its own
+     below rather than by accident here. */
+  return new Board(ctx, {GH_TOKEN:"t", DB:mkDB(SCHEMA)});
 }
 
 var DAY = 86400000;
+/* The day under test is today, not a date typed into the file. It was
+   2026-10-04, and on 3 November 2026 that day fell out of the 30-day window --
+   so `pruneHistory` correctly deleted the file the earlier half of this check
+   had just written, and two checks went red for being older than the thing
+   they were testing. A check with a date in it has an expiry date. */
+var T0 = new Date().toISOString().slice(0,10);
 var b = mkBoard();
 
 /* --- a day of edits from both sides --- */
-await b.fold({exportedAt:"2026-10-04T09:00:00.000Z", changed:[
+await b.fold({exportedAt:T0+"T09:00:00.000Z", changed:[
   {id:"sbi-sanction", title:"SBI Global Ed-Vantage sanction letter",
-   status:"doing", due:"2026-10-24", at:"2026-10-04T09:00:00.000Z"}
+   status:"doing", due:"2026-10-24", at:T0+"T09:00:00.000Z"}
 ]}, "board");
-await b.fold({exportedAt:"2026-10-04T11:30:00.000Z", changed:[
+await b.fold({exportedAt:T0+"T11:30:00.000Z", changed:[
   {id:"sbi-sanction", title:"SBI Global Ed-Vantage sanction letter",
-   status:"doing", due:"2026-11-20", effort:"wait", at:"2026-10-04T11:30:00.000Z"}
+   status:"doing", due:"2026-11-20", effort:"wait", at:T0+"T11:30:00.000Z"}
 ]}, "claude");
-await b.fold({exportedAt:"2026-10-04T12:00:00.000Z", changed:[
+await b.fold({exportedAt:T0+"T12:00:00.000Z", changed:[
   {id:"poa|exec", title:"Execute PoA at SBI\nHindon branch",
-   deleted:true, at:"2026-10-04T12:00:00.000Z"}
+   deleted:true, at:T0+"T12:00:00.000Z"}
 ]}, "board");
 
-var h = await b.ctx.storage.get("hist");
+var h = await b.histRows();
 ok("only the fields worth auditing are logged",
    h.every(x=>["Title","Status","Due","Priority","Effort","Deleted"].indexOf(x.f)>=0),
    JSON.stringify(h.map(x=>x.f)));
@@ -80,8 +93,8 @@ ok("a first value reads as a change from nothing",
    !!h0 && h0.a==="—" && h0.b==="In progress", JSON.stringify(h0||h[0]));
 ok("only what moved is recorded, not the whole row",
    h.filter(x=>x.at==="2026-11-20"||false).length===0 &&
-   h.filter(x=>x.at.startsWith("2026-10-04T11:30")).map(x=>x.f).sort().join(",")==="Due,Effort",
-   JSON.stringify(h.filter(x=>x.at.startsWith("2026-10-04T11:30")).map(x=>x.f)));
+   h.filter(x=>x.at.startsWith(T0+"T11:30")).map(x=>x.f).sort().join(",")==="Due,Effort",
+   JSON.stringify(h.filter(x=>x.at.startsWith(T0+"T11:30")).map(x=>x.f)));
 ok("who did it is kept", h.some(x=>x.by==="you") && h.some(x=>x.by==="Claude"),
    JSON.stringify(h.map(x=>x.by)));
 
@@ -103,7 +116,7 @@ await bSparse.fold({exportedAt:"2026-10-05T10:00:00.000Z", changed:[
   {id:"vmock-cv", status:"done", manual:true, doneAt:"2026-10-05",
    at:"2026-10-05T10:00:00.000Z"}
 ]}, "claude");
-var hs = (await bSparse.ctx.storage.get("hist"))
+var hs = (await bSparse.histRows())
          .filter(x=>x.at.startsWith("2026-10-05T10:00"));
 ok("a sparse patch logs the field it moved",
    hs.length===1 && hs[0].f==="Status" && hs[0].a==="To do" && hs[0].b==="Done",
@@ -133,22 +146,22 @@ ok("but a revert replaces the row rather than merging onto it",
 /* --- written out --- */
 var w = await b.writeHistory();
 ok("a day is written", w.days===1 && w.lines===h.length, JSON.stringify(w));
-var md = repo["history/2026-10-04.md"];
-ok("the file is a readable table", /^# 2026-10-04/.test(md) && /\| Time \(UTC\) \| Task \| Change \| By \|/.test(md), (md||"").slice(0,60));
+var md = repo["history/"+T0+".md"];
+ok("the file is a readable table", new RegExp("^# "+T0).test(md) && /\| Time \(UTC\) \| Task \| Change \| By \|/.test(md), (md||"").slice(0,60));
 ok("a pipe in a title cannot split the row",
    md.indexOf("poa\\|exec")<0 && md.split("\n").filter(l=>/^\| \d{2}:\d{2}/.test(l)).every(l=>l.split("|").length===6),
    JSON.stringify(md.split("\n").filter(l=>/^\| \d{2}:\d{2}/.test(l))));
 ok("a newline in a title cannot end the row", md.indexOf("SBI\nHindon")<0 && md.indexOf("SBI Hindon")>=0);
 ok("the pending list is cleared once written",
-   (await b.ctx.storage.get("hist")).length===0);
+   (await b.histRows()).length===0);
 
 /* --- the alarm firing twice in a day adds, never replaces --- */
-await b.fold({exportedAt:"2026-10-04T15:00:00.000Z", changed:[
+await b.fold({exportedAt:T0+"T15:00:00.000Z", changed:[
   {id:"deposit", title:"EUR 12,000 tuition deposit paid", priority:"Low",
-   at:"2026-10-04T15:00:00.000Z"}
+   at:T0+"T15:00:00.000Z"}
 ]}, "board");
 await b.writeHistory();
-var md2 = repo["history/2026-10-04.md"];
+var md2 = repo["history/"+T0+".md"];
 ok("a second write that day keeps the first entries",
    /09:00/.test(md2) && /15:00/.test(md2), JSON.stringify(md2.split("\n").filter(l=>/^\| \d/.test(l))));
 ok("and does not duplicate them", (function(){
@@ -167,20 +180,20 @@ repo["history/"+recent+".md"] = "# "+recent+"\n";
 var gone = await b.pruneHistory();
 ok("a day past the window is deleted", gone===1 && repo["history/"+old+".md"]===undefined, String(gone));
 ok("a day inside it is kept", repo["history/"+recent+".md"]!==undefined);
-ok("and today is kept", repo["history/2026-10-04.md"]!==undefined);
+ok("and the day just written is kept", repo["history/"+T0+".md"]!==undefined);
 
 /* --- GitHub being down must not take the chat with it --- */
 var b2 = mkBoard();
 globalThis.fetch = async ()=>{ throw new Error("github is down"); };
-await b2.fold({exportedAt:"2026-10-04T09:00:00.000Z", changed:[
-  {id:"x", title:"T", status:"done", at:"2026-10-04T09:00:00.000Z"}]}, "board");
+await b2.fold({exportedAt:T0+"T09:00:00.000Z", changed:[
+  {id:"x", title:"T", status:"done", at:T0+"T09:00:00.000Z"}]}, "board");
 var threw=false;
 try{ await b2.writeHistory(); await b2.pruneHistory(); }catch(e){ threw=true; }
 ok("a GitHub outage does not throw", !threw);
 /* two entries now, not one: a first sighting logs the title as well as the
    status, and a rename is exactly what this log is for */
 ok("and the unwritten entries are kept for the next run",
-   (await b2.ctx.storage.get("hist")).length===2);
+   (await b2.histRows()).length===2);
 
 /* --- the mind map has to survive the Worker being deleted ---
    The daily archive is the only copy of the map that lives outside a Durable
@@ -189,14 +202,14 @@ ok("and the unwritten entries are kept for the next run",
    backup that backs up everything except the irreplaceable part. */
 globalThis.fetch = ghMock;   /* the outage test above left a throwing fetch behind */
 var b3 = mkBoard();
-await b3.fold({exportedAt:"2026-10-04T09:00:00.000Z", changed:[], notes:[], kb:[
-  {id:"k1", label:"VMock", body:"Scores a CV.", cat:"work", at:"2026-10-04T09:00:00.000Z"}]}, "board");
-await b3.fold({exportedAt:"2026-10-04T10:00:00.000Z", changed:[], notes:[], kb:[
-  {id:"k1", label:"VMock", body:"Scores a CV and says what to fix.", cat:"work", at:"2026-10-04T10:00:00.000Z"},
-  {id:"k2", label:"CDC", cat:"work", at:"2026-10-04T10:00:00.000Z"}]}, "board");
+await b3.fold({exportedAt:T0+"T09:00:00.000Z", changed:[], notes:[], kb:[
+  {id:"k1", label:"VMock", body:"Scores a CV.", cat:"work", at:T0+"T09:00:00.000Z"}]}, "board");
+await b3.fold({exportedAt:T0+"T10:00:00.000Z", changed:[], notes:[], kb:[
+  {id:"k1", label:"VMock", body:"Scores a CV and says what to fix.", cat:"work", at:T0+"T10:00:00.000Z"},
+  {id:"k2", label:"CDC", cat:"work", at:T0+"T10:00:00.000Z"}]}, "board");
 /* an older copy arriving late must not undo the newer one */
-await b3.fold({exportedAt:"2026-10-04T10:30:00.000Z", changed:[], notes:[], kb:[
-  {id:"k1", label:"VMock", body:"stale", cat:"work", at:"2026-10-04T08:00:00.000Z"}]}, "board");
+await b3.fold({exportedAt:T0+"T10:30:00.000Z", changed:[], notes:[], kb:[
+  {id:"k1", label:"VMock", body:"stale", cat:"work", at:T0+"T08:00:00.000Z"}]}, "board");
 var snap3 = await b3.ctx.storage.get("snap");
 ok("the relay folds the mind map", Object.keys(snap3.kb||{}).length===2, JSON.stringify(Object.keys(snap3.kb||{})));
 ok("and newest clock wins, as it does on the board",
