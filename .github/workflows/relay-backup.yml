@@ -1,0 +1,79 @@
+# A snapshot of the live board, taken from the relay and committed here.
+#
+# It exists because the cloud sessions that write the nudges and the briefs
+# cannot reach workers.dev at all -- curl comes back 000 from there -- so the
+# only machine in this setup that can ask the relay what it is holding is a
+# GitHub runner. relay-notify.yml and relay-probe.yml are the same leg.
+#
+# Taken before the move to D1, and kept afterwards: the daily archive in
+# claude-inbox/ expires with the window it was written in, and the one thing
+# worth having before a migration is a copy of what the board held the minute
+# before it started.
+#
+# It writes to backup/ and never to claude-inbox/. A commit into that folder
+# wakes Answer notes and the push relay, and a backup is not a note.
+name: Back up the board
+on:
+  workflow_dispatch:
+    inputs:
+      why:
+        description: "What this snapshot is for"
+        required: false
+        default: "manual snapshot"
+
+concurrency:
+  group: board-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Ask the relay for the whole board
+        env:
+          RELAY_URL: https://mba-cc-relay.thomasgavin777.workers.dev
+          AGENT_KEY: ${{ secrets.RELAY_AGENT_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${AGENT_KEY:-}" ]; then
+            echo "No RELAY_AGENT_KEY, so the relay cannot be read." >&2
+            exit 1
+          fi
+          mkdir -p backup
+          code=$(curl -sS -m 30 -o /tmp/board.json -w '%{http_code}' \
+            -X POST "$RELAY_URL/agent/pull" -H "X-Agent-Key: $AGENT_KEY")
+          echo "HTTP $code"
+          test "$code" = "200"
+          # A backup that is not valid JSON is not a backup, and the one time
+          # that matters is the one time nobody looks at it.
+          node -e '
+            var j = JSON.parse(require("fs").readFileSync("/tmp/board.json","utf8"));
+            if(!Array.isArray(j.changed) || !Array.isArray(j.notes)) throw new Error("not a board");
+            console.log("items "+j.changed.length+", notes "+j.notes.length+
+                        ", kb "+((j.kb||[]).length)+", news "+((j.news||[]).length)+
+                        ", seq "+j.seq);
+          '
+
+      - name: Commit it
+        env:
+          WHY: ${{ inputs.why }}
+        run: |
+          set -euo pipefail
+          stamp=$(date -u +%Y-%m-%d-%H%M)
+          mkdir -p backup
+          cp /tmp/board.json "backup/board-$stamp.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "backup/board-$stamp.json"
+          # The "Claude:" prefix is the loop guard Answer notes skips on. This
+          # commit touches nothing in claude-inbox/, so it starts no run either
+          # way, and the skip-CI marker is deliberately NOT used anywhere near
+          # this repository's workflows.
+          git commit -m "Board backup $stamp ($WHY)"
+          git pull --rebase origin main
+          git push origin HEAD:main
