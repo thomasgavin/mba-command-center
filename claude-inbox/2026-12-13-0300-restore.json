@@ -1,0 +1,58 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-13T02:55:30.249Z",
+  "notes": [
+    {
+      "id": "claude-note-restore-1797130530250",
+      "from": "claude",
+      "state": "new",
+      "title": "Put five tasks back to done",
+      "text": "A few finished tasks came back as open on the board this weekend: your passport collection, the Career Anchors mail, the Kraft Heinz CV upload and the two Amazon ones. I have set them back to done with the dates they already carried. - Tell me if any of them should actually be open.",
+      "at": "2026-12-13T02:55:30.249Z",
+      "createdAt": "2026-12-13T02:55:30.249Z"
+    }
+  ],
+  "changed": [
+    {
+      "id": "visa-collect",
+      "status": "done",
+      "manual": true,
+      "at": "2026-12-13T02:55:30.249Z",
+      "doneAt": "2026-11-16"
+    },
+    {
+      "id": "cdc-anchors",
+      "status": "done",
+      "manual": true,
+      "at": "2026-12-13T02:55:30.249Z"
+    },
+    {
+      "id": "kh-cvbook",
+      "status": "done",
+      "manual": true,
+      "at": "2026-12-13T02:55:30.249Z"
+    },
+    {
+      "id": "int-amzn-lux",
+      "status": "done",
+      "manual": true,
+      "at": "2026-12-13T02:55:30.249Z",
+      "doneAt": "2026-11-02"
+    },
+    {
+      "id": "amzn-oa",
+      "status": "done",
+      "manual": true,
+      "at": "2026-12-13T02:55:30.249Z",
+      "doneAt": "2026-11-08"
+    },
+    {
+      "id": "bf-eval",
+      "status": "done",
+      "manual": true,
+      "at": "2026-12-13T02:55:30.249Z",
+      "doneAt": "2026-12-09"
+    }
+  ]
+}
