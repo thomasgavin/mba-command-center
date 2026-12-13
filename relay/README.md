@@ -13,6 +13,31 @@ appears on the phone as it is typed; a reply from the GitHub job appears the
 moment the job writes it. Chat no longer passes through git at all, apart from
 one archive commit a day so the history survives this Worker being deleted.
 
+## The board is rows in D1
+
+The Durable Object used to keep the whole board as one blob under a `snap` key.
+A Durable Object stores 128 KiB under one key and the board was growing towards
+it, and nothing could read one task without reading all seventy-three. The board
+is now rows in a D1 database, `mba-cc`, bound as `DB`.
+
+The schema is `relay/migrations/0001_init.sql` and nothing else. The Worker does
+not create tables on the way past, so a migration that never ran fails loudly on
+`/board` rather than quietly serving an empty board. The deploy runs
+`wrangler d1 migrations apply` before it deploys.
+
+**That step is a warning, not a failure.** The repository's
+`CLOUDFLARE_API_TOKEN` is an *Edit Cloudflare Workers* token, which has no D1
+permission: the step answers `code: 7403` and the deploy carries on. Add **D1 —
+Edit** to the token to make it a no-op instead. It is the only step in this
+repository allowed to fail, and it is downgraded because a schema change is
+rare while a deploy that carries a nudge to his phone is not.
+
+`GET /board` hands a device the whole board plus the sequence number to open its
+socket at. `/agent/pull` reads the same rows. A patch is still read-row,
+lay-over, write-if-newer — `foldDB` is the only place that happens, and
+`checks/relay-db-check.mjs` drives it against `node:sqlite`, which is the engine
+D1 is.
+
 ## Why a Durable Object
 
 A plain Worker cannot push. Two requests to the same Worker land in different
@@ -80,6 +105,12 @@ above. The deploy pushes them onto the Worker every time it runs:
   Worker, and the Answer-notes job reads the same repository secret, so the two
   ends match by construction. This one is genuinely secret: it is the only
   thing that can read the whole conversation or write a message as Claude.
+- `RELAY_BOARD_KEY` — the passphrase each device is asked for once. It becomes
+  `BOARD_KEY` on the Worker and guards `/board`, the socket and everything else
+  except `/state` and `/push/*`. **Unset means open**, which is what lets the
+  Worker be deployed before the secret exists. It is never in `index.html` and
+  never in this repository: the board asks for it and keeps it in that device's
+  `localStorage`, so a re-added Home Screen icon asks again.
 
 Setting them in the Cloudflare dashboard works too, but do not do only that.
 `GH_TOKEN` was added by hand and then answered `401 Bad credentials` after the
@@ -194,7 +225,9 @@ For the log and the push side:
 curl https://mba-cc-relay.<your-subdomain>.workers.dev/state
 ```
 
-answers `{"seq":N,"evs":[…]}`. If a `/send` comes back with
+answers `{"seq":N,"lastJob":…,"devices":N,"lastPush":…,"db":true}`. It carries
+no chat and no board: those are behind `/board` and the socket, which need
+`X-Board-Key`. If a `/send` comes back with
 `"job":{"ok":false,"why":"github 403"}`, the relay reached GitHub but was not
 allowed to start a run: the `GH_TOKEN` needs **Contents: Read and write** on
 this repository, which is also what it needs to commit. Nothing is lost when a

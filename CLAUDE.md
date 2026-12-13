@@ -33,17 +33,52 @@ were never about the size of a change.
 
 ## How the data works
 
-There is no server and no database.
+The board is **rows in a Cloudflare D1 database**, held by the relay. It used
+to be `SEED` in `index.html` plus a diff per device in `localStorage`, and that
+is the single biggest thing to unlearn about this repository.
 
-- `SEED` (in `index.html`) is the baseline task list — the source of truth for
-  what the board starts as.
-- `load()` rebuilds from `SEED`, then overlays what is in `localStorage` under
-  the key `mbacc_v3`.
-- `save()` stores **only the diff against `SEED`**, never a full snapshot.
+- `items`, `notes`, `kb`, `news` and `history` are tables. The schema is
+  `relay/migrations/0001_init.sql` and nothing else: the Worker does not create
+  tables on the way past, so a migration that never ran fails loudly on
+  `/board` rather than quietly serving an empty board.
+- `GET /board` hands a device the whole thing plus the sequence number to open
+  its socket at. `load()` renders the cached copy first, `loadBoard()` folds in
+  what the relay answers, and the socket keeps it current from there.
+- `save()` stores **whole rows** under `mbacc_v3` (`v:4`, `rows`), which is the
+  offline cache and nothing more. A device that has never heard of the relay
+  and has nothing cached starts from `SEED` for a second, because a board that
+  shows nothing until the network answers is worse than one that shows the
+  baseline. That is `SEED`'s only remaining job.
+- A payload carries whole rows too, each with its own `at`. There is no
+  `{id,at,seed:true}` revert any more: putting a task back is now just field
+  values, like every other change.
+- **A new task is a patch, not a `SEED` edit.** A row carries every field, so
+  Claude can create a task by posting it — no edit to `index.html`, no deploy,
+  no `BUILD` bump. `SEED` is a historical baseline and editing it changes
+  nothing for a device that has already loaded the board.
 
-`localStorage` is scoped to one browser profile on one device. The owner uses
-both a Mac and a phone, so two devices mean two independent boards unless they
-are reconciled through the repo.
+`localStorage` is still scoped to one browser profile on one device, but it is
+a cache now rather than the board, so two devices no longer mean two
+independent boards: both read the same rows.
+
+The merge rule did not change and must not. A patch is sparse, so the row is
+read, the patch laid over it, and the result written back — and only when the
+incoming clock is newer. That sentence is in three places that must agree:
+`mergePayload` in the page, `foldDB` in the relay, and `relay/seed.mjs`.
+
+**Why D1 rather than the blob it replaced.** The Durable Object kept the whole
+board under one `snap` key. A Durable Object stores 128 KiB under one key —
+the real ceiling the payload cap was measured against — and the board was
+growing towards it; and nothing could read one task without reading all
+seventy-three, so a chat session after one instalment date was handed the lot.
+Rows also mean a Claude session can read the board through the Cloudflare
+connector without the relay, which is how this was seeded and verified.
+
+**Reads from a chat may come from D1; writes may not.** A write made straight
+to the database is a write the relay never hears about, so no socket event, no
+push and no device is told. Every change still goes in as a patch through
+`claude-inbox/` → `relay-notify` → `/agent/reply`, or to `/agent/reply`
+directly from a runner.
 
 ## claude-inbox/ — how notes reach Claude
 
@@ -105,16 +140,17 @@ Board state merges **per item**, not per board. Each item carries `at`, the
 moment that device last changed it (kept in `touched`), and an incoming change
 lands only if it is newer than what this device holds. An item a file does not
 mention makes no claim at all, which is what stops a device that is behind from
-overwriting one that is ahead. An item put back to its `SEED` value travels as
-`{id,at,seed:true}`, because a revert is an edit and needs to be able to win.
-Notes are merged by id and never dropped. A patch from Claude always applies.
+overwriting one that is ahead. Putting an item back is now just field values
+like any other change, so there is no revert marker to make win. Notes are
+merged by id and never dropped. A patch from Claude always applies.
 
 This replaced whole-board last-publish-wins, which let the phone publish a state
 that predated a date moved on the laptop and put the old date back. Files written
 before `at` existed still merge: no `at` falls back to the file's `exportedAt`.
 
-A note's full picture needs `SEED` + `changed[]`. Do not expect a complete board
-in an export — only the deltas travel.
+A file in that folder carries only what moved, so it is not a board. The whole
+board comes from `GET /board`; the folder is the fallback for when the relay
+cannot be reached.
 
 ## The socket, and why the poll is still there
 
@@ -124,6 +160,10 @@ each new event is pushed down that socket as it happens. A note typed on the
 laptop lands on the phone as it is typed; a reply from the job lands the moment
 the job writes it.
 
+- **A cold start is `GET /board`, not the log.** `loadBoard()` takes the whole
+  board and the sequence number to open the socket at, in one request, so a
+  device that has been away for a month does not have to be replayed to. The
+  log's job is what happened *since* that number.
 - `relaySeq` is how far down the log this device has read, and it is part of the
   saved state. A reconnect asks for everything after that number, so a reload
   costs one short catch-up rather than a re-read of the folder.
@@ -149,8 +189,8 @@ rather than dead code, and it means the history survives the Worker being
 deleted. `relay/README.md` has the deployment and the secrets; `relay/` is now
 deployed by `.github/workflows/relay.yml` rather than pasted into a dashboard,
 because a Durable Object namespace is created by a deploy. **The Worker's own
-secrets are repository secrets too** (`RELAY_GH_TOKEN`, `RELAY_AGENT_KEY`), and
-the deploy pushes them on. A `GH_TOKEN` set only in the dashboard came back
+secrets are repository secrets too** (`RELAY_GH_TOKEN`, `RELAY_AGENT_KEY`,
+`RELAY_BOARD_KEY`), and the deploy pushes them on. A `GH_TOKEN` set only in the dashboard came back
 `401 Bad credentials` after the first deploy from CI, and the symptom was the
 worst kind: the relay accepted every note, logged it, told the board all was
 well, and never asked GitHub for a run. `/state` now reports the last attempt
@@ -587,7 +627,8 @@ before it. `claude-inbox/` looked like one and is not: those are raw sync
 payloads, they expire at 7 days, and a file per edit burst is not something a
 person reads.
 
-It is written by the **relay**, in `fold()`, because that is the one place
+The rows are in D1, in the `history` table, and the day is rendered out of
+them. It is written by the **relay**, in `fold()`, because that is the one place
 every change passes through — both devices and Claude alike — and the one
 place that still holds the previous value to diff against. The daily archive
 alarm writes the day out and prunes anything past the window; it runs after
@@ -595,7 +636,10 @@ the snapshot and inside a `try`, because the archive is what keeps the GitHub
 fallback alive and bookkeeping must never be able to cost it. A write that
 fails leaves the entries pending for the next run rather than dropping them.
 
-**A sparse patch has to be laid over the row, not put in its place.** Closing
+**A sparse patch has to be laid over the row, not put in its place.** This is
+now what the database does by construction -- `foldDB` reads the row, lays the
+patch over it, and the `UPDATE` names only the patch's own columns -- and the
+paragraph is kept because it is the bug that paid for the rule. Closing
 a task from a pass sends `{id,at,status,manual,doneAt}` and nothing else, and
 `fold()` was assigning that straight into `snap.items[id]`. So one status
 change wrote four rows saying the title, the due date, the priority and the
@@ -607,10 +651,8 @@ and no date. His own board was never wrong, because the page's merge applies
 only the fields a payload carries; the relay was the one end that did not.
 The fold resolves the row first -- `Object.assign({}, had, c)` -- and both the
 diff and the snapshot read that, which is why it is computed before the diff
-rather than after. A **revert** is the one patch that still replaces:
-`{id,at,seed:true}` means "back to SEED" and the relay has no `SEED`, so the
-marker standing alone is more honest than stale fields under it. Every payload
-in the check carried a title, which is exactly why this shipped.
+rather than after. Every payload in the check carried a title, which is exactly
+why this shipped.
 
 `HIST_FIELDS` is deliberately not every field in the diff. `manual`, `snoozes`
 and `origDue` are bookkeeping the board keeps about itself — a snooze already
@@ -762,7 +804,33 @@ board is handed, the same way the push service will. A signature that is subtly
 wrong is a 403 at Apple and silence on his phone hours later, which is
 indistinguishable from "nothing was worth sending" -- so it is checked, not read.
 
-## Privacy
+## Privacy, and the passphrase
+
+**The relay now takes a key for anything that is his.** `/state` used to answer
+`?since=0` with seven days of chat to anyone who knew the address, which is the
+hole that route existed to help diagnose. `/state` is health only — the sequence
+number, the last job, how many devices are subscribed, what the push service
+answered — and the board itself is behind `/board` and the socket, both of which
+take `BOARD_KEY`.
+
+`RELAY_KEY` could never have done this job and the comment in `worker.js` always
+said so: the page carries it and the page is public source, so anything baked
+into the page is baked into a repository anyone can read. `BOARD_KEY` is never
+in the page. He types it once per device and it lives in that device's
+`localStorage`; a re-added Home Screen icon is a fresh install and asks again,
+which is the price of it being a secret rather than a decoration. It is a
+repository secret (`RELAY_BOARD_KEY`) and the deploy pushes it onto the Worker,
+like the other two, so the two ends match by construction. **Unset means open**,
+which is what let the Worker be deployed before the secret existed.
+
+Two routes stay open on purpose. `/state` carries nothing he wrote. `/push/*` is
+read by the service worker, which iOS wakes with no page and no `localStorage`
+to read a key out of, and the most it ever hands over is the one line the lock
+screen is already showing.
+
+A 401 is reported as a 401. "Could not be reached" was a lie for six days on a
+relay that was answering every single time, and a failure that misnames itself
+is worse than a silent one.
 
 **This repository is public.** The owner chose that knowingly for `claude-inbox/`.
 Never commit account numbers, passport or visa numbers, loan or dossier
@@ -821,6 +889,14 @@ December 2027 is noise on a board about this month and nobody can tick it.
 - **`HOUSING`** — accommodation is coverage, not a checkbox. Club 8 holds
   2027-01-03 to 2027-07-03 and the rest of the programme is unbooked; the tile
   draws the covered and uncovered stretches.
+
+**Retiring an id is a different thing now.** `SEED` is not the board, so
+removing a task from it removes nothing: the row stays in the database and on
+every device. A task is retired by being deleted — `deleted:true`, which is a
+field and merges like any other — and `relay/seed.mjs` ignores changes for ids
+`SEED` no longer carries, which is the only place the old rule still bites.
+The paragraph below is what used to happen and is kept because the check it
+names is still the right one to run before touching an id:
 
 Removing an id from `SEED` silently drops any local diff for it (`load()` skips
 unknown keys, `save()` only stores seed ids) and published files mentioning it
@@ -990,7 +1066,7 @@ between the two is a bug. `.claude/skills/answer-notes/SKILL.md` §3c is the
 whole procedure.
 
 **The relay folds the map into the daily archive**, in `fold()` and `alarm()`.
-Tasks rebuild from `SEED` and notes expire at seven days, but what he knows
+Notes expire at seven days, but what he knows
 exists nowhere else — an archive carrying everything except the irreplaceable
 part is not a backup. The map never expires: a note ages out because it is a
 message, and a fact he wrote down is the opposite of a message.
@@ -2125,7 +2201,7 @@ too late for the other. `wait` has the longest lead and the least work in it —
 an SBI sanction needs almost nothing from him and three weeks from them, which
 is exactly the case a date-based reminder gets wrong.
 
-**Every open task in `SEED` carries one, and filling them is Claude's job.**
+**Every open task carries one, and filling them is Claude's job.**
 He said so on 2026-10-05: *"the how long field is for you to fill - based on
 available info, context, research, etc."* That reverses the original rule,
 which was that inventing estimates was drift and the skills had to ask. It was
@@ -2159,26 +2235,44 @@ or two tabs would write to each other for ever.
 **Any new whole-blob field needs a rule here**, not just in `DFIELDS`: last
 write wins is wrong for every one of them.
 
-## `DFIELDS` and `diffOf` are one decision in two places
+**And a merge this tab just applied must survive its own save.** A patch from
+Claude is deliberately not clock-gated, so it arrives carrying a clock that can
+be *older* than the one this device already holds — which is exactly what the
+"another tab is ahead" rule above is looking for. Restoring the stored row over
+it undoes the correction on the way to disk: the clocks running backwards.
+`save()` skips any id in `fromMerge` for that reason.
 
-`DFIELDS` governs what a merge applies; `diffOf` governs what `save()` ever
-writes. `doneAt` went into both when the timeline learned to draw the day a
-task was closed; it is stamped by `patch()` rather than typed, and cleared when
-a task reopens, so it is a record of what happened and never an estimate. A field in one and not the other fails silently and completely:
-`deleted` shipped in `DFIELDS` alone, so a deleted task came back on the next
-load and never reached the other device, and the in-memory check passed the
-whole time. Any new field goes in both, and the check for it reloads the page.
+## `DFIELDS` is derived, and that is the whole fix
+
+`DFIELDS` is what a merge applies. It used to be a hand-typed list sitting
+beside `diffOf`, which governed what `save()` ever wrote, and **a field in one
+and not the other failed silently and completely**: `deleted` shipped in
+`DFIELDS` alone, so a deleted task came back on the next load and never reached
+the other device, while every in-memory check passed.
+
+`diffOf` is gone with the diff. `DFIELDS` is now `ROWF` minus the id — a list
+that cannot disagree with itself, because it is the same list the row is stored
+as. It covers every field now, not the eleven that used to be editable: the
+track, the brief, the link, the amount and what a task depends on all lived in
+`SEED` and could only change by a deploy, and a task Claude creates has to
+arrive with them.
+
+The check for a new field still reloads the page, because in memory is not on
+disk and only a reload can tell them apart.
 
 ## Moving `SEED` under a diff is not an edit he made
 
-A task's clock is the moment **he** last changed it, and `save()` worked that
-out by comparing the sparse diff it is about to write against the one already
-in storage. That reading breaks the moment `SEED` moves: once a pass dates a
-task to the value he had already set, that value is the baseline, `diffOf`
-stops emitting the field, and two diffs stop matching although nothing on the
-board moved.
+**This whole class of bug is gone, and the paragraph is kept because the cost
+of it is the best argument for the change above.**
 
-The Locus exit date is what this cost. The morning pass read his resignation
+A task's clock is the moment **he** last changed it, and `save()` used to work
+that out by comparing the sparse diff it was about to write against the one
+already in storage. That reading breaks the moment `SEED` moves: once a pass
+dated a task to the value he had already set, that value became the baseline,
+`diffOf` stopped emitting the field, and two diffs stopped matching although
+nothing on the board had moved.
+
+The Locus exit date is what it cost. The morning pass read his resignation
 email, set the task to 6 December in both `SEED` and a patch file, and the
 device that pulled the folder showed 6 December. The other device never read
 the patch, but it did take the new build -- where `SEED`'s status for that task
@@ -2188,18 +2282,13 @@ current clock, which then outranked the correction everywhere. From his side
 the task left the next-10-days list in the morning and was back on today by
 lunchtime.
 
-So the comparison is on what the two diffs **resolve to**, never on the diffs
-themselves: `storedAsNow()` lays the stored diff over today's `SEED` and runs
-`diffOf` on the result, so a field the baseline absorbed is a no-op and a field
-he actually moved still takes the clock. `sameDiff` stays as it is, on resolved
-input.
-
-Two things follow for any pass that corrects a task. A `SEED` edit alone
-reaches nobody who already has a local diff for that id, so the patch file is
-what carries it -- and a patch is deliberately **not clock-gated**, which is
-the only reason a correction can beat a stale value at all. And the relay never
-hears a patch committed as a file, so its snapshot keeps serving the old value
-until his board next publishes; `/state` is where that shows.
+A row has no baseline that can move under it. `storedAsNow()` and `sameDiff()`
+existed only to resolve a diff against a baseline before comparing, and both
+went with `diffOf`. What is left of the lesson is the one rule the fix still
+rests on: **a patch is deliberately not clock-gated**, which is the only reason
+a correction can beat a stale value at all. The relay hears every patch now
+rather than only the ones that were not committed as files, so its rows and his
+board cannot drift the way its snapshot used to.
 
 ## Status, and who decides it
 
@@ -2366,11 +2455,20 @@ committed file before naming anything.
 ## Before merging anything
 
 `REVIEW.md` is the rulebook, and `node checks/board-check.mjs` is the part of it
-that runs: 492 invariants, three widths, a real browser. Every one of them was a
+that runs: 508 invariants, three widths, a real browser. Every one of them was a
 bug first, which is why they are executable rather than another paragraph here.
 It has to pass before a PR merges, and a fix for something it does not yet cover
 adds the invariant in the same PR -- the fix and the thing that stops it coming
 back are one change, not two.
+
+Three more suites cover what a browser cannot reach, and `relay/worker.js`
+changing means running all of them:
+
+- `checks/relay-db-check.mjs` — the board in D1, driven against `node:sqlite`,
+  which is the same engine D1 is. An upsert with a WHERE on its conflict clause
+  either behaves or it does not, and only an engine can say which.
+- `checks/relay-history-check.mjs` — the audit log, against a fake GitHub.
+- `checks/relay-push-check.mjs` — the VAPID signature, the way Apple will.
 
 ## Conventions
 

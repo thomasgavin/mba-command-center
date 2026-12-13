@@ -25,7 +25,8 @@ curl -sf -X POST "$RELAY_URL/agent/pull" -H "X-Agent-Key: $RELAY_AGENT_KEY"
 ```
 
 That returns `{"seq":…, "notes":[…], "changed":[…]}` — the whole conversation
-and the board's current diff against `SEED`. Send the patch of section 3 back
+and **every task as a whole row**, read out of the relay's D1 database. It is
+the board, not a diff: a task absent from `changed[]` does not exist. Send the patch of section 3 back
 the same way:
 
 ```sh
@@ -58,8 +59,14 @@ patch is worse than silence: it wakes his board with a toast about nothing.
 
 ## 2. Work out what changed
 
-Rebuild the board: `SEED` in `index.html` is the baseline, and each file's
-`changed[]` lays over it. Exports carry deltas, never a whole board.
+`/agent/pull` already is the board, so there is nothing to rebuild. Only if
+the relay cannot be reached, fall back to the newest files in `claude-inbox/`
+and fold each file's `changed[]` by newest `at` per id — those files carry only
+what moved, and `SEED` is the baseline under them.
+
+**A new task is a patch, not a `SEED` edit.** A row carries every field, so
+creating a task means posting it: no edit to `index.html`, no deploy, no
+`BUILD` bump.
 
 **A note is about a situation, not the row it sits on.** This is the job, and
 the only part that needs judgement. Walk the dependency graph both ways from

@@ -13,7 +13,8 @@ cover, add the invariant to the check script in the same PR — the fix and the
 thing that stops it coming back are one change, not two.
 
 ```sh
-node checks/board-check.mjs          # 469 checks, three widths, a real browser
+node checks/board-check.mjs          # 508 checks, three widths, a real browser
+node checks/relay-db-check.mjs       # 30 checks on the board in D1, on node:sqlite
 node checks/relay-history-check.mjs  # 17 checks on the relay's audit log
 node checks/relay-push-check.mjs     # 21 checks on VAPID and Web Push
 ```
@@ -56,8 +57,8 @@ layouts break.
 *Checked: `nothing runs off the side`.*
 
 ### A fact he gave the board is never lost
-`kb` is the mind map, and it is the one thing on this board that cannot be
-rebuilt from `SEED`. So it has to survive every path: a merge, a reload, a
+`kb` is the mind map, and losing it loses something he cannot write again from
+a record. So it has to survive every path: a merge, a reload, a
 second tab, and the Worker being deleted. It goes in `unionKb` (newest clock per
 id, deletions included), in `save()` as a whole-blob field with its own rule, in
 both payloads, in `mergePayload`, in the relay's `fold()` and in the daily
@@ -168,7 +169,7 @@ result renders no box at all.
 ### Two tabs on one device do not eat each other's edits
 `localStorage` is shared, and `save()` used to write the whole blob — so a
 second tab's first ordinary save wrote its stale state over the other tab's
-edit, and the item showed its SEED value again on the next load. `save()` now
+edit, and the item showed its old value again on the next load. `save()` now
 merges on the same per-item clocks that govern device-to-device sync, and a
 `storage` listener repaints the other tab. That listener must never call
 `save()`.
@@ -178,11 +179,44 @@ being reloaded`, `a revert survives a stale tab too`, `neither tab drops the
 other's note`.*
 
 ### A field the merge knows about is a field `save()` writes
-`DFIELDS` governs the merge; `diffOf` governs what is ever persisted. `deleted`
-was in the first and not the second, so deleting a task looked right until the
-next load. An in-memory assertion cannot see this — the check reloads.
-*Checked: `a deletion survives a reload`, `and so does effort`, `every DFIELD is
-one diffOf actually emits`.*
+`DFIELDS` used to be a hand-typed list beside `diffOf`, and `deleted` was in the
+first and not the second, so deleting a task looked right until the next load.
+`DFIELDS` is derived from `ROWF` now, so the two cannot disagree; the check is
+kept because an in-memory assertion still cannot see this class of bug, and
+because a field missing from `ROWF` fails the same way. The check reloads.
+*Checked: `a deletion survives a reload`, `and so does effort`, `every DFIELD
+survives a row round trip`.*
+
+### The board is what the relay says it is
+`GET /board` is the cold start: the whole board plus the sequence number to open
+the socket at. `localStorage` is the offline cache and nothing more, and `SEED`
+is only what a device with neither shows for a second. A task that exists in no
+`SEED` has to arrive, or a task Claude created by patch would be invisible on a
+new device.
+*Checked by `checks/board-check.mjs`: `the board is read from the relay, not
+from SEED`, `a task that is in no SEED arrives as a row`, `the thread and the
+map come down with it`, `and the socket is told where to carry on from`, `with
+the relay down the cache is the board`, `the edit reaches the relay on its own`,
+`as the whole row, with its own clock`, `and the other device shows it`.*
+
+### A sparse patch is laid over the row, never put in its place
+The read, the lay-over and the newest-clock gate are in three places that must
+agree: `mergePayload` in the page, `foldDB` in the relay and `relay/seed.mjs`.
+An `UPDATE` names only the patch's own columns, so a status change cannot empty
+the title. Only an engine can say whether an upsert with a `WHERE` on its
+conflict clause behaves, so the checks run against `node:sqlite`.
+*Checked by `checks/relay-db-check.mjs`: `a sparse patch leaves the other fields
+alone`, `an older clock changes nothing`, `a newer clock wins`, `a field the
+schema has never heard of survives`, `the same item at the same clock writes
+nothing`, `sixty tasks fold in a handful of round trips`.*
+
+### Nothing he wrote is readable without the passphrase
+`/state` is health only. The board and the socket are behind `BOARD_KEY`, which
+is never in the page — he types it once per device. `/push/*` stays open,
+because iOS wakes the service worker with no page to read a key out of.
+*Checked by `checks/relay-db-check.mjs`: `/state carries no backlog`. Checked by
+`checks/board-check.mjs`: `it asked for it exactly once`, `and it is kept for
+the next start`.*
 
 ### Effort is what turns a due date into a start date
 `lead` days of runway per effort level, and start-by is derived from it. No
@@ -269,8 +303,9 @@ the drawer opens on the tapped id.
 
 ### A renamed task is still renamed after a reload
 
-`title` is in `DFIELDS` and in `diffOf`. A field in one and not the other fails
-silently and completely -- `deleted` proved it -- so the check types a new name
+`title` is in `ROWF`, so it is in `DFIELDS` and in the stored row. A field in
+one and not the other failed silently and completely -- `deleted` proved it --
+so the check types a new name
 into the card, reads it back out of `localStorage`, **reloads the page**, and
 reads it again. An in-memory assertion cannot see this class of bug at all.
 
@@ -336,9 +371,9 @@ while no task's is.
 ### A NEWS item is a task, and his answer to it survives a reload
 
 `nw:true` makes a task draw in `--news` everywhere and puts Accept and Reject
-on its card; `newsState` is his answer. It is in `DFIELDS` **and** `diffOf`,
-which is the rule a field in one and not the other breaks silently -- the
-`deleted` bug. So the check accepts one, rejects another, reloads the page,
+on its card; `newsState` is his answer. It is in `ROWF`, which is what puts it
+in `DFIELDS` and in the stored row at once -- a field in one and not the other
+breaks silently, which is the `deleted` bug. So the check accepts one, rejects another, reloads the page,
 and asserts both answers are still there and the rejected one is still gone.
 It also asserts the legend carries a News swatch exactly when a NEWS item is
 on the board, and nothing else is in that key.

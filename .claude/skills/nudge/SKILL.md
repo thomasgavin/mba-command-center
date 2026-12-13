@@ -50,10 +50,10 @@ curl -sf -X POST "$RELAY_URL/agent/pull" -H "X-Agent-Key: $RELAY_AGENT_KEY"
 ```
 
 That returns `{"seq":…, "notes":[…], "changed":[…]}` — the whole 7-day
-conversation and the board's diff against `SEED`. Without a key, read the newest
-files in `claude-inbox/`. Either way: **`SEED` in `index.html` is the baseline
-and `changed[]` lays over it.** A task `changed[]` does not mention is at its
-SEED values.
+conversation and **every task as a whole row**, out of the relay's database. It
+is the board, not a diff. Without a key, read the newest files in
+`claude-inbox/` and fold each file's `changed[]` by newest `at` per id, over
+`SEED` as the baseline — those files carry only what moved.
 
 Skip any item with `"deleted": true`. It is not his problem any more.
 

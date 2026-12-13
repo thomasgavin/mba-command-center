@@ -31,10 +31,10 @@ Same two routes as `nudge`, and the relay is the normal one:
 curl -sf -X POST "$RELAY_URL/agent/pull" -H "X-Agent-Key: $RELAY_AGENT_KEY"
 ```
 
-If that fails, fall back to `SEED` in `index.html` plus the newest files in
-`claude-inbox/`. Either way **`SEED` is the baseline and `changed[]` is the
-diff over it** — a task absent from `changed[]` is at its SEED values, not
-missing.
+That returns every task as a whole row out of the relay's database, so it is
+the board itself. If it fails, fall back to `SEED` in `index.html` plus the
+newest files in `claude-inbox/`, folding each file's `changed[]` by newest `at`
+per id — those files carry only what moved.
 
 Read the existing `news[]` too. The last few editions are what stop this one
 repeating itself.
@@ -208,7 +208,7 @@ this section is the §2b failure with a wider blast radius.
 ### Putting one on the board
 
 A find that he should **definitely** do — and that is a high bar, two or three
-a term, not two a week — becomes a NEWS task in `SEED`:
+a term, not two a week — becomes a NEWS task, posted as a patch:
 
 ```js
 {id:"news-<short>", t:"[NEWS] <what he does>", k:"career", s:"todo", p:"High",
@@ -226,8 +226,10 @@ a term, not two a week — becomes a NEWS task in `SEED`:
   shouldn't be a spam and clutter my calendar."* A cluttered calendar is one
   he stops reading, and then the NEWS item he would have acted on is lost in
   the ones he would not.
-- A SEED edit is a code change: bump `BUILD`, run `node checks/board-check.mjs`
-  and push, exactly as any other change to `index.html`.
+- **A new task is a patch, not a `SEED` edit.** Post the whole row to
+  `/agent/reply`, or commit it into `claude-inbox/`. There is no `index.html`
+  change, no `BUILD` bump and no deploy: editing `SEED` would change nothing
+  for a device that has already loaded the board.
 - Never reopen one he has rejected. `newsState:"reject"` is his answer, it
   travels between his devices, and putting the same thing back next Sunday is
   the board arguing with him.
