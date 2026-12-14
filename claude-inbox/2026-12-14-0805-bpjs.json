@@ -1,0 +1,51 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-14T08:03:21.673Z",
+  "changed": [
+    {
+      "id": "bpjs-forms",
+      "title": "Sign and post the BPJS JHT forms",
+      "track": "admin",
+      "status": "todo",
+      "priority": "High",
+      "due": "2026-12-24",
+      "deps": [],
+      "brief": "Seven forms from Ascentium. Signed originals go to their Jakarta office by post.",
+      "url": "",
+      "amount": 0,
+      "snoozes": 0,
+      "origDue": null,
+      "manual": false,
+      "deleted": false,
+      "effort": "hours",
+      "doneAt": null,
+      "isNews": false,
+      "isDec": false,
+      "newsState": null,
+      "at": "2026-12-14T08:03:21.673Z"
+    }
+  ],
+  "notes": [
+    {
+      "id": "n-bpjs-forms-1797235401679",
+      "itemId": "kitas-close",
+      "from": "claude",
+      "state": "new",
+      "title": "BPJS forms arrived",
+      "body": "Asrianus sent the BPJS JHT forms to your personal address this morning, after you chased again. He needs them signed and the originals posted to Ascentium in Jakarta, and he only submits once your membership is deactivated at the end of December. - Post them before you leave for France.",
+      "at": "2026-12-14T08:03:21.673Z",
+      "createdAt": "2026-12-14T08:03:21.673Z"
+    },
+    {
+      "id": "n-bpjs-date-1797235401680",
+      "itemId": "bpjs-forms",
+      "from": "claude",
+      "state": "new",
+      "title": "Why the 24th",
+      "body": "I added this and dated it the 24th off your 3 January flight, not off the mail - Ascentium named no deadline. The signed originals have to travel to Jakarta by post. - Move the date if you would rather send them later.",
+      "at": "2026-12-14T08:03:21.673Z",
+      "createdAt": "2026-12-14T08:03:21.673Z"
+    }
+  ]
+}
