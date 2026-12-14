@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-14T02:03:27.023Z",
+  "changed": [],
+  "notes": [
+    {
+      "id": "nudge-insurance-r3-1797213807026",
+      "kind": "nudge",
+      "about": "insurance",
+      "round": 3,
+      "was": {
+        "status": "doing",
+        "due": "2026-12-10"
+      },
+      "from": "claude",
+      "state": "new",
+      "title": "Last call on travel cover",
+      "body": "Travel cover is still unbought and you fly on 3 January. You need it in place from the day you land. - Buy it this week or give the task a date you believe in; I will not raise it again.",
+      "at": "2026-12-14T02:03:27.023Z",
+      "createdAt": "2026-12-14T02:03:27.023Z"
+    },
+    {
+      "id": "nudge-intamznuk-r1-1797213807027",
+      "kind": "nudge",
+      "about": "int-amzn-uk",
+      "round": 1,
+      "was": {
+        "status": "todo",
+        "due": "2026-12-12"
+      },
+      "from": "claude",
+      "state": "new",
+      "title": "Amazon UK application",
+      "body": "The Amazon Launch MBA intern application for the UK was due on 12 December and nothing on the board says it went in. - Tell me if you applied and I will close it, or give it the real closing date.",
+      "at": "2026-12-14T02:03:27.023Z",
+      "createdAt": "2026-12-14T02:03:27.023Z"
+    }
+  ]
+}
