@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-14T12:03:14.362Z",
+  "changed": [
+    {
+      "id": "bpjs-forms",
+      "status": "blocked",
+      "manual": true,
+      "at": "2026-12-14T12:03:14.362Z"
+    }
+  ],
+  "notes": [
+    {
+      "id": "n-bpjs-meterai-1797249794367",
+      "itemId": "bpjs-forms",
+      "from": "claude",
+      "state": "new",
+      "title": "Meterai is the snag",
+      "body": "You told Asrianus this morning that you can sign but cannot buy or affix a meterai from outside Indonesia, and have no e-meterai account. So this now waits on his answer rather than on you. - Chase him on Wednesday if nothing comes back.",
+      "at": "2026-12-14T12:03:14.362Z",
+      "createdAt": "2026-12-14T12:03:14.362Z"
+    }
+  ]
+}
