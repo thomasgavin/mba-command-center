@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-15T08:02:50.788Z",
+  "changed": [
+    {
+      "id": "bpjs-forms",
+      "status": "doing",
+      "manual": true,
+      "at": "2026-12-15T08:02:50.788Z"
+    }
+  ],
+  "notes": [
+    {
+      "id": "n-meterai-ok-1797321770792",
+      "itemId": "bpjs-forms",
+      "from": "claude",
+      "state": "new",
+      "title": "Meterai sorted",
+      "body": "Asrianus will affix the stamp duty himself once the signed documents reach Jakarta, and you agreed to sign and courier the originals. - Book the courier this week; nothing moves on their side until the papers land.",
+      "at": "2026-12-15T08:02:50.788Z",
+      "createdAt": "2026-12-15T08:02:50.788Z"
+    }
+  ]
+}
