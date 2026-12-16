@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-16T02:03:03.615Z",
+  "changed": [],
+  "notes": [
+    {
+      "id": "n-aon-cover-1797386583631",
+      "itemId": "insurance",
+      "from": "claude",
+      "state": "new",
+      "title": "What Aon actually covers",
+      "body": "Aon's welcome pack lists what the mandatory INSEAD plan actually covers: medical, accidents, legal aid, repatriation and private liability. Trip, baggage and contents are not in it, and they say to arrange those yourself. - Activate your Aon account too; the certificate and the activation link should already be in your mail.",
+      "at": "2026-12-16T02:03:03.615Z",
+      "createdAt": "2026-12-16T02:03:03.615Z"
+    }
+  ]
+}
