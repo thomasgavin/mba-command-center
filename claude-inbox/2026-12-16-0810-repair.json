@@ -1,0 +1,56 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-16T08:11:21.398Z",
+  "notes": [
+    {
+      "id": "claude-repair-1797408681406",
+      "from": "claude",
+      "state": "new",
+      "title": "Six tasks came back",
+      "body": "Moving the board to its new store re-read the old baseline and reopened five finished tasks, and brought back the Kraft Heinz application you deleted. All six are set back the way you had them. - Have a look in case anything else came back.",
+      "at": "2026-12-16T08:11:21.398Z",
+      "createdAt": "2026-12-16T08:11:21.398Z"
+    }
+  ],
+  "changed": [
+    {
+      "id": "visa-collect",
+      "status": "done",
+      "manual": true,
+      "doneAt": "2026-11-16",
+      "at": "2026-12-16T08:11:21.398Z"
+    },
+    {
+      "id": "bf-eval",
+      "status": "done",
+      "manual": true,
+      "doneAt": "2026-12-09",
+      "at": "2026-12-16T08:11:21.398Z"
+    },
+    {
+      "id": "cdc-anchors",
+      "status": "done",
+      "manual": true,
+      "at": "2026-12-16T08:11:21.398Z"
+    },
+    {
+      "id": "kh-cvbook",
+      "status": "done",
+      "manual": true,
+      "at": "2026-12-16T08:11:21.398Z"
+    },
+    {
+      "id": "bain-l2i",
+      "status": "done",
+      "manual": true,
+      "at": "2026-12-16T08:11:21.398Z"
+    },
+    {
+      "id": "int-kh",
+      "deleted": true,
+      "manual": true,
+      "at": "2026-12-16T08:11:21.398Z"
+    }
+  ]
+}
