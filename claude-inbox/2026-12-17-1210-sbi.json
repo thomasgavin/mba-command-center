@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-17T12:07:52.397Z",
+  "changed": [],
+  "notes": [
+    {
+      "id": "claude-sbirate-1797509272410",
+      "from": "claude",
+      "state": "new",
+      "title": "SBI wants an EMI decision",
+      "body": "SBI has raised the rate on your education loan, and says that if you do not revise the EMI or tenure within 15 days they will extend the tenure themselves. The alert does not say which 15 days it means. - Worth calling the branch to ask what applies while you are still studying.",
+      "at": "2026-12-17T12:07:52.397Z",
+      "createdAt": "2026-12-17T12:07:52.397Z"
+    }
+  ]
+}
