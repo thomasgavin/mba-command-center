@@ -1,0 +1,34 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-17T02:08:08.154Z",
+  "changed": [],
+  "notes": [
+    {
+      "id": "claude-1721b-1797473288165",
+      "itemId": "kitas-close",
+      "from": "claude",
+      "state": "new",
+      "title": "The 2025 tax form arrived",
+      "body": "Alya Rahayu sent you the 2025 Form 1721-A1; it is also in your Coretax account. The 2026 one is not issued yet and follows the tax payment, by the 15th of the month after. - Ask her to send it when it is out.",
+      "at": "2026-12-17T02:08:08.154Z",
+      "createdAt": "2026-12-17T02:08:08.154Z"
+    },
+    {
+      "id": "claude-nudge-cvp-1797473288165",
+      "from": "claude",
+      "state": "new",
+      "kind": "nudge",
+      "about": "cv-product",
+      "round": 1,
+      "was": {
+        "status": "todo",
+        "due": "2026-12-16"
+      },
+      "title": "The product CV numbers",
+      "body": "The product CV went past its date yesterday with the bracketed figures still open. They are the only thing left on it. - Did you fill them in?",
+      "at": "2026-12-17T02:08:08.154Z",
+      "createdAt": "2026-12-17T02:08:08.154Z"
+    }
+  ]
+}
