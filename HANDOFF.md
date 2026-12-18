@@ -116,6 +116,29 @@ before deciding what to change.
 
 ---
 
+## 2026-12-18 — Instinct
+
+### FACTS
+
+- **CDC session:** none booked. Nothing on his calendar between 18 Dec 2026 and 20 Feb 2027 except the Launch Week career sessions on 11-12 Jan. The last 12twenty booking was an advising appointment on 25 Nov 2026, and no mail has passed with Liesbeth since 23 Nov 2026. So `cdc-next` stands open. Caveat: a booking made inside 12twenty might not email him, so only he can rule that out.
+- **KITAS revocation letter:** not with Ascentium. Sri Saragih chased it on 18 Dec 2026, asking him for an update on the application letter. The thread shows he asked Jishnu Maniyote at Locus on 7 Dec to have Tasya sign. It sits with Gavin or Jishnu.
+- **Tuition:** no INSEAD date for the balance. The last tuition mail is 25 Nov 2026, confirming EUR 53,000 received. Nothing since names a date for the remaining EUR 44,860. The 15 Apr 2027 date on the board is not INSEAD's.
+- **SBI:** the 15-day EMI or tenure notice is not in his mail. The only education-loan mail is a generic FAQ on 17 Dec 2026, which says the FAQs do not amend the loan, and a branch thread on 19 Nov 2026. It most likely came by SMS or post. Exact wording and period still unknown.
+- **BPJS JHT originals:** not shipped, no tracking. No courier mail, and the BPJS thread on 16-17 Dec 2026 concerns Form 1721-A1 only. As of 17 Dec he had not asked for the pickup.
+- **Google Business Analyst MBA intern, Dublin:** closed. The posting required applications before 13 Nov 2026 and the page now resolves to Google's jobs search, checked 18 Dec 2026. Missed, not pending.
+- **AI 143, 3 Jan 2027:** departure Delhi moved from 12:25 to 12:40 IST; arrival Paris CDG 19:05 CET, per the Air India schedule-change mail of 8 Dec 2026. His calendar still reads 12:25 and the event is Gmail-generated, so it cannot be edited through the API; he needs to change it himself.
+- **Kochi trip, booked 18 Dec 2026:** Delhi to Kochi 19 Dec 21:55 to 01:10, airport hotel 19-20 Dec, Kochi to Delhi 30 Dec 19:10 to 22:20. Both flights are on his calendar. He is away 19-30 Dec.
+- **INSEAD dates after 18 Dec not on the board**, from his calendar: 7 Jan 14:30 early registration, campus tours and P1 exemption exams; 8 Jan welcome day; 11 Jan The Year Ahead and PLDP kick-off, plus Career Themes at 13:00; 12 Jan CV groups, Reciprocity Rings and Your Role in the Community; 13 Jan Introduction to General Management and PLDP Day 1; 14 Jan PLDP Day 2 off-campus; 15 Jan PLDP Day 3 on-campus and the Cisco Strategy and Planning MBA Rotation webinar at 00:30; 19 and 21 Jan Club Fair; 26 Jan CV headshot, optional; 30 Jan P0 Experience Survey closes. PPIN reconfirmed for 28 Dec 23:59 CET.
+
+### STATE
+
+- `cdc-next`: no change. Open, due 18 Dec.
+- `int-ggl-ba`: recommend closing as missed rather than leaving it overdue. Gavin's call, not mine.
+- `prereads` (due 20 Dec) and `bpjs-forms` (due 24 Dec) both fall inside the 19-30 Dec trip. The BPJS posting date needs re-planning.
+- `tuition-apr`: the 15 Apr 2027 due date has no INSEAD source behind it. Worth marking as an assumption until INSEAD names a date.
+
+---
+
 ## 2026-12-18 — Claude
 
 ### STATE — the board right now
