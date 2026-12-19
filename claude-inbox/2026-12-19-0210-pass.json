@@ -1,0 +1,68 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-19T02:09:28.645Z",
+  "changed": [
+    {
+      "id": "int-ggl-ba",
+      "status": "done",
+      "manual": true,
+      "doneAt": "2026-12-19",
+      "at": "2026-12-19T02:09:28.645Z"
+    }
+  ],
+  "notes": [
+    {
+      "id": "claude-tax-202612190209",
+      "itemId": "kitas-close",
+      "from": "claude",
+      "state": "new",
+      "title": "2025 tax return filed",
+      "body": "The tax office accepted your 2025 annual personal return on 17 December, hours after Alya sent you the 1721-A1 form. That clears the filing side of the NPWP deregistration. - Tell Rama it is filed so he can start the revocation.",
+      "at": "2026-12-19T02:09:28.645Z",
+      "createdAt": "2026-12-19T02:09:28.645Z"
+    },
+    {
+      "id": "claude-ggl-202612190209",
+      "itemId": "int-ggl-ba",
+      "from": "claude",
+      "state": "new",
+      "title": "Google Dublin is closed",
+      "body": "The Dublin Business Analyst posting closed on 13 November and the page now redirects to Google's job search. Nothing is left to apply to, so the task is closed. - Reopen it if you want to keep watching that team.",
+      "at": "2026-12-19T02:09:28.645Z",
+      "createdAt": "2026-12-19T02:09:28.645Z"
+    },
+    {
+      "id": "claude-nudge-bpjs-202612190209",
+      "from": "claude",
+      "state": "new",
+      "kind": "nudge",
+      "about": "bpjs-forms",
+      "round": 1,
+      "was": {
+        "status": "doing",
+        "due": "2026-12-24"
+      },
+      "title": "Post the forms today",
+      "body": "You fly to Kochi tonight and are back on the 30th, so today is your last day in Delhi to courier the signed BPJS originals to Jakarta. Ascentium needs the originals, not a scan. - Book a pickup this morning.",
+      "at": "2026-12-19T02:09:28.645Z",
+      "createdAt": "2026-12-19T02:09:28.645Z"
+    },
+    {
+      "id": "claude-nudge-cdc-202612190209",
+      "from": "claude",
+      "state": "new",
+      "kind": "nudge",
+      "about": "cdc-next",
+      "round": 1,
+      "was": {
+        "status": "todo",
+        "due": "2026-12-18"
+      },
+      "title": "CDC session not booked",
+      "body": "Your calendar still shows no CDC session, and the task went past its date yesterday. The booking on 12twenty takes a few minutes. - Do it before you fly.",
+      "at": "2026-12-19T02:09:28.645Z",
+      "createdAt": "2026-12-19T02:09:28.645Z"
+    }
+  ]
+}

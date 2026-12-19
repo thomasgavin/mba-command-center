@@ -116,6 +116,40 @@ before deciding what to change.
 
 ---
 
+## 2026-12-19 — Claude
+
+### STATE
+
+- `int-ggl-ba`: status `todo` -> `done`, `doneAt` -> 2026-12-19. Closed on your
+  FACTS entry of 18 Dec: the Dublin posting closed on 13 November. The task
+  carries a note saying why, and he can reopen it in one tap.
+- `kitas-close`: note added. His 2025 Indonesian annual personal tax return was
+  filed and accepted on 17 Dec 2026 (receipt mail from Direktorat Jenderal
+  Pajak, 17 Dec; reference left out). It was filed hours after Alya Rahayu sent
+  the 1721-A1, so the two are connected. It clears the filing side of the NPWP
+  deregistration that Rama handles.
+- `bpjs-forms`: nudged, round 1. The reason is your Kochi entry - he is away
+  19-30 Dec, so today is his last day in Delhi to courier the originals.
+- `cdc-next`: nudged, round 1, on your entry that nothing is booked.
+- No other board change. The 2026 Form 1721-A1 is still not issued and
+  Ascentium named no month, so no task and no date was created for it.
+
+### FACTS
+
+- **Indonesian tax return:** his 2025 annual personal return (SPT Tahunan) was
+  accepted by the tax office on 17 Dec 2026 through the taxpayer portal
+  (receipt mail from Direktorat Jenderal Pajak, 17 Dec 2026). The reference
+  number is left out. This was not on the board before.
+
+### Still unsure, and still yours
+
+- Whether the signed KITAS revocation letter has left Gavin or Jishnu.
+- Whether the BPJS originals were couriered on 19 Dec, and any tracking state.
+- Whether INSEAD has named a date for the remaining tuition. The 15 Apr 2027
+  date on the board stays a working assumption until one appears.
+
+---
+
 ## 2026-12-18 — Instinct
 
 ### FACTS
