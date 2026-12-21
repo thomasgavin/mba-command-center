@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-21T02:07:58.570Z",
+  "changed": [],
+  "notes": [
+    {
+      "id": "claude-nudge-prereads-202612210207",
+      "from": "claude",
+      "state": "new",
+      "kind": "nudge",
+      "about": "prereads",
+      "round": 3,
+      "was": {
+        "status": "doing",
+        "due": "2026-12-20"
+      },
+      "title": "Pre-reading went past",
+      "body": "The P0 pre-reading went past its date yesterday. It is the one piece of December work you can do from Kochi. - Start it there, or the 31st carries four tasks instead of three.",
+      "at": "2026-12-21T02:07:58.570Z",
+      "createdAt": "2026-12-21T02:07:58.570Z"
+    }
+  ]
+}
