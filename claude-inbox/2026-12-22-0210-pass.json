@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-22T02:07:53.322Z",
+  "changed": [],
+  "notes": [
+    {
+      "id": "claude-nudge-bpjs-202612220207",
+      "from": "claude",
+      "state": "new",
+      "kind": "nudge",
+      "about": "bpjs-forms",
+      "round": 2,
+      "was": {
+        "status": "doing",
+        "due": "2026-12-24"
+      },
+      "title": "Two days on the forms",
+      "body": "The BPJS forms are due Thursday and I can see no courier booking yet. Kochi to Jakarta over Christmas week will not be quick, and Ascentium needs the paper originals. - Book the pickup today if it has not gone.",
+      "at": "2026-12-22T02:07:53.322Z",
+      "createdAt": "2026-12-22T02:07:53.322Z"
+    }
+  ]
+}
