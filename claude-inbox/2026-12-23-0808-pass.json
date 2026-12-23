@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-23T08:08:03.728Z",
+  "notes": [
+    {
+      "id": "claude-bpjs-addr-1798013283732",
+      "itemId": "bpjs-forms",
+      "from": "claude",
+      "state": "new",
+      "title": "Ascentium address changed",
+      "body": "Asrianus wrote this morning with the delivery address for the signed originals. It is their Gran Rubina office in Setiabudi now, not the AXA Tower address from his December forms mail. - Check the address on the courier slip before it goes; the full one is on your calendar entry for tomorrow.",
+      "at": "2026-12-23T08:08:03.728Z",
+      "createdAt": "2026-12-23T08:08:03.728Z"
+    }
+  ],
+  "changed": []
+}
