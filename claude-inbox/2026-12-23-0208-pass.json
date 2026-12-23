@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-23T02:08:39.528Z",
+  "notes": [
+    {
+      "id": "claude-club8-arrival-1797991719530",
+      "itemId": "club8-movein",
+      "from": "claude",
+      "state": "new",
+      "title": "Club 8 arrival instructions",
+      "body": "Marie-Julie from Club 8 sent the arrival instructions yesterday. Your room key will be in an envelope with your name, in a basket in the front entrance hall, and you can arrive at any time. - The door code, the wifi code and her number are in your calendar entry for 3 January, not here.",
+      "at": "2026-12-23T02:08:39.528Z",
+      "createdAt": "2026-12-23T02:08:39.528Z"
+    }
+  ],
+  "changed": []
+}
