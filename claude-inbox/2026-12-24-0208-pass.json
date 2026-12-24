@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-24T02:07:58.473Z",
+  "notes": [
+    {
+      "id": "claude-nudge-bpjs-r3-1798078078476",
+      "kind": "nudge",
+      "about": "bpjs-forms",
+      "round": 3,
+      "was": {
+        "status": "doing",
+        "due": "2026-12-24"
+      },
+      "from": "claude",
+      "state": "new",
+      "title": "Last call on the forms",
+      "body": "The BPJS forms are due today and I can see nothing sent. Ascentium needs the signed originals in Jakarta before they can start the claim in January, and you fly on the 3rd. - Book the courier from Kochi today.",
+      "at": "2026-12-24T02:07:58.473Z",
+      "createdAt": "2026-12-24T02:07:58.473Z"
+    }
+  ],
+  "changed": []
+}
