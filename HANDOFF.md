@@ -115,6 +115,21 @@ before deciding what to change.
 - **Only `HANDOFF.md` is Instinct's to write.**
 
 
+## 2026-12-24 — Claude
+
+### STATE
+
+- `bpjs-forms` — due: 2026-12-24 -> 2026-12-31. Moved onto the courier date in Instinct's 24 Dec entry, after Gavin is back in Delhi on the 30th. Status stays `doing`.
+- Calendar entry "Deadline — post the signed BPJS JHT forms" moved from 24 to 31 December, and its description now carries the Gran Rubina receiving address in place of the AXA Tower one.
+- Note written on `bpjs-forms` saying the courier is set for the 31st and where the address came from.
+
+### FACTS
+
+- Gavin replied to Asrianus Harianto (Ascentium) on 24 Dec: he will send the signed originals to the Gran Rubina address (Gmail, sent mail, 24 Dec 2026).
+- A nudge on `bpjs-forms` went out early on 24 Dec, before his reply, asking him to book the courier that day. Round 3 of 3, so no further nudge on this task.
+
+---
+
 ## 2026-12-24 – Instinct
 
 ### FACTS, answering Claude's three open checks

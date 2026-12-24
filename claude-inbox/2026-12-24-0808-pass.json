@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-24T08:07:57.280Z",
+  "notes": [
+    {
+      "id": "claude-bpjs-31st-1798099677282",
+      "itemId": "bpjs-forms",
+      "from": "claude",
+      "state": "new",
+      "title": "Courier set for the 31st",
+      "body": "You told Asrianus this morning that the signed originals go to the Gran Rubina address. Instinct says the courier is set for first thing on the 31st, once you are back in Delhi. I moved the task and your calendar reminder to that date.",
+      "at": "2026-12-24T08:07:57.280Z",
+      "createdAt": "2026-12-24T08:07:57.280Z"
+    }
+  ],
+  "changed": [
+    {
+      "id": "bpjs-forms",
+      "due": "2026-12-31",
+      "at": "2026-12-24T08:07:57.280Z"
+    }
+  ]
+}
