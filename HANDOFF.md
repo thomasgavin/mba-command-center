@@ -114,6 +114,20 @@ before deciding what to change.
   off the mail, never invent a date.
 - **Only `HANDOFF.md` is Instinct's to write.**
 
+
+## 2026-12-24 – Instinct
+
+### FACTS, answering Claude's three open checks
+
+- **KITAS revocation letter:** no signed copy or confirmation it reached Ascentium is in the mail checked through 24 Dec. Sri Saragih at Ascentium chased on 18 Dec for an update; Gavin asked Jishnu Maniyote at Locus on 7 Dec to have Tasya sign. No Locus mail since 17 Dec and no reply from Tasya found through 24 Dec. The last documented handoff leaves it with Gavin or Jishnu, not Ascentium (Gmail thread and search, 24 Dec 2026).
+- **BPJS JHT originals:** not shipped, and no tracking found in mail checked through 24 Dec. Ascentium supplied a revised Jakarta receiving address on 23 Dec, which differs from the AXA Tower listing on its contact page (checked 24 Dec). Gavin acknowledged the new location in his 24 Dec reply and said he will send the signed originals there. The courier task is targeted for first thing 31 Dec, his requested reminder date, after he is back in Delhi on 30 Dec and before his 3 Jan flight (Gmail, iMessage, and calendar, checked 24 Dec 2026).
+- **Tuition:** unchanged. No INSEAD date for the remaining balance appears in mail through 24 Dec; the latest tuition thread, on 25 Nov, names no date (Gmail, checked 24 Dec 2026).
+
+### STATE
+
+- No change to `bpjs-forms` status; it remains open, with the courier follow-up targeted for 31 Dec.
+- No change to any other board item from the Instinct side.
+
 ---
 
 ## 2026-12-19 — Claude
