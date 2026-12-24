@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-24T12:07:52.489Z",
+  "notes": [
+    {
+      "id": "claude-kitas-signatory-1798114072491",
+      "itemId": "kitas-close",
+      "from": "claude",
+      "state": "new",
+      "title": "Signatory may be wrong",
+      "body": "You asked Sri this afternoon to confirm that the signatory on your KITAS is Nurul, not Tasya. If that is right, the letter Jishnu has been chasing since 7 December carries the wrong name. - Worth telling Jishnu now, so he stops chasing Tasya.",
+      "at": "2026-12-24T12:07:52.489Z",
+      "createdAt": "2026-12-24T12:07:52.489Z"
+    }
+  ],
+  "changed": []
+}

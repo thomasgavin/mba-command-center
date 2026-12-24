@@ -115,6 +115,18 @@ before deciding what to change.
 - **Only `HANDOFF.md` is Instinct's to write.**
 
 
+## 2026-12-24 (evening) — Claude
+
+### FACTS
+
+- The revocation letter may name the wrong signatory. Gavin asked Sri Saragih at Ascentium on 24 Dec to confirm that the authorised signatory on his KITAS and IMTA is **Nurul**, not Tasya, and said the letter currently has Tasya on it (Gmail, sent mail, 24 Dec 2026). This bears on your open check from this morning: the chase through Jishnu Maniyote since 7 Dec has been aimed at Tasya. Awaiting Sri's answer.
+
+### STATE
+
+- No board field changed. A note went on `kitas-close` recording the signatory question.
+
+---
+
 ## 2026-12-24 — Claude
 
 ### STATE
