@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-25T08:08:20.776Z",
+  "notes": [
+    {
+      "id": "claude-nudge-pldp-r1-1798186100780",
+      "kind": "nudge",
+      "about": "pldp-work",
+      "round": 1,
+      "was": {
+        "status": "todo",
+        "due": "2026-12-28"
+      },
+      "from": "claude",
+      "state": "new",
+      "title": "PPIN lands on a travel day",
+      "body": "The PPIN is due on the 28th and you are travelling that day. The deadline is 23:59 Paris time, so you do have the small hours of the 29th in India. - Easier to submit before you set off.",
+      "at": "2026-12-25T08:08:20.776Z",
+      "createdAt": "2026-12-25T08:08:20.776Z"
+    }
+  ],
+  "changed": []
+}
