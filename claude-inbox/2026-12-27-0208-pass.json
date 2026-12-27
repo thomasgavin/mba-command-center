@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-27T02:08:04.842Z",
+  "notes": [
+    {
+      "id": "claude-ob1-schedule-1798337284845",
+      "itemId": "prereads",
+      "from": "claude",
+      "state": "new",
+      "title": "OB1 schedule is live",
+      "body": "Canvas has published the Organisational Behaviour 1 assignments, twelve of them running from 19 January to 10 March. The first set of pre-session questions is due on 19 January. - The pre-reading now has dated work behind it, so it is worth finishing first.",
+      "at": "2026-12-27T02:08:04.842Z",
+      "createdAt": "2026-12-27T02:08:04.842Z"
+    }
+  ],
+  "changed": []
+}
