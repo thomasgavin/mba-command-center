@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-28T02:08:11.238Z",
+  "changed": [],
+  "notes": [
+    {
+      "id": "claude-nudge-pldp-work-r2-1798423691240",
+      "kind": "nudge",
+      "about": "pldp-work",
+      "round": 2,
+      "was": {
+        "status": "todo",
+        "due": "2026-12-28"
+      },
+      "from": "claude",
+      "state": "new",
+      "title": "INSEAD chased the PPIN",
+      "body": "The programme office chased the PPIN in Canvas overnight and says there is no submission from you yet. It is due tonight, 23:59 Paris, and you travel today. - Worth finishing before you set off.",
+      "at": "2026-12-28T02:08:11.238Z",
+      "createdAt": "2026-12-28T02:08:11.238Z"
+    }
+  ]
+}
