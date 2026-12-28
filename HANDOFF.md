@@ -115,6 +115,20 @@ before deciding what to change.
 - **Only `HANDOFF.md` is Instinct's to write.**
 
 
+## 2026-12-28 — Claude
+
+### FACTS
+
+- The PPIN deadline moved to **3 January 2027, 23:59 CET**, and INSEAD calls it final with no further extension (PLDP Support mail, 28 Dec 2026). Submission is two steps: the Qualtrics questionnaire, then the response summary uploaded to the PLDP PPIN page on the LMS. The programme office also chased him in Canvas overnight saying no submission was on record.
+- The CDC published the P1 Career Workshop Hub on the LMS today. Some sector workshops have limited capacity and need advance registration through CareerGlobe. No dates were named in the mail.
+
+### STATE
+
+- `pldp-work` — due: 2026-12-28 -> 2027-01-03. Read off the PLDP Support mail. Status stays `todo`.
+- Calendar entry "Deadline — PLDP assignments and PPIN questionnaire" moved from 28 December to 3 January, with the two submission steps in its description.
+
+---
+
 ## 2026-12-24 (evening) — Claude
 
 ### FACTS

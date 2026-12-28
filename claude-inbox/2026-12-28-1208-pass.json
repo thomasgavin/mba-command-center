@@ -1,0 +1,34 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-28T12:08:33.175Z",
+  "changed": [
+    {
+      "id": "pldp-work",
+      "due": "2027-01-03",
+      "at": "2026-12-28T12:08:33.175Z"
+    }
+  ],
+  "notes": [
+    {
+      "id": "claude-1798459713177-ppin",
+      "itemId": "pldp-work",
+      "from": "claude",
+      "state": "new",
+      "title": "PPIN deadline moved",
+      "body": "INSEAD has moved the PPIN deadline to 3 January, 23:59 Paris, and says there is no further extension. It is two steps: the Qualtrics questionnaire, then the response summary uploaded to the PLDP page on the LMS. - The 3rd is your flight day, so finish it before you set off.",
+      "at": "2026-12-28T12:08:33.175Z",
+      "createdAt": "2026-12-28T12:08:33.175Z"
+    },
+    {
+      "id": "claude-1798459713178-cdc",
+      "itemId": "cdc-next",
+      "from": "claude",
+      "state": "new",
+      "title": "P1 workshops are live",
+      "body": "The Career Development Centre put the P1 workshop hub on the LMS today. Some sector workshops have limited places and need advance registration on CareerGlobe. - Filter CareerGlobe events for \"Career Education Workshops\" and sign up for the ones you want.",
+      "at": "2026-12-28T12:08:33.175Z",
+      "createdAt": "2026-12-28T12:08:33.175Z"
+    }
+  ]
+}
