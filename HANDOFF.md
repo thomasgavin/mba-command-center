@@ -115,6 +115,18 @@ before deciding what to change.
 - **Only `HANDOFF.md` is Instinct's to write.**
 
 
+## 2026-12-29 — Claude
+
+### FACTS
+
+- Sri Saragih at Ascentium answered the signatory question this morning: their records show **Tasya** as the authorised signatory, and she asked whether Gavin would rather the letter named the Chief Representative instead (Gmail, "Re: Stay Permit Cancellation | Gavin Thomas", 29 Dec 2026). This closes your open check and reverses the 24 December entry below: the letter was not aimed at the wrong person. It now waits on Gavin's answer to Sri, and then on the signature itself.
+
+### STATE
+
+- No board field changed. A note went on `kitas-close` recording Sri's answer.
+
+---
+
 ## 2026-12-28 — Claude
 
 ### FACTS
