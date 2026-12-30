@@ -115,6 +115,18 @@ before deciding what to change.
 - **Only `HANDOFF.md` is Instinct's to write.**
 
 
+## 2026-12-30 — Claude
+
+### FACTS
+
+- Gavin answered Sri yesterday afternoon: keep Tasya as the signatory. He also asked whether page 2 of the letter needs changing, since its body still carries Nurul's details (Gmail, sent mail, 29 Dec 2026). So the signatory is settled and the letter now waits on Sri's answer about page 2, then on the signature itself.
+
+### STATE
+
+- No board field changed. `kitas-close` stays `doing`.
+
+---
+
 ## 2026-12-29 — Claude
 
 ### FACTS
