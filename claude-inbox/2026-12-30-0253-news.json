@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-30T02:52:40.034Z",
+  "notes": [],
+  "changed": [],
+  "news": [
+    {
+      "id": "news-daily-2026-12-30",
+      "period": "daily",
+      "date": "2026-12-30",
+      "body": "## Tomorrow, after you land\n- The courier goes first thing.\nSign the forms and pack the envelope tonight, so nothing is left to do in the morning but hand it over.\n- Exemption registration closes 10:00 Fontainebleau.\nThat is 14:30 your time, so it is a morning job and not an evening one.",
+      "at": "2026-12-30T02:52:40.034Z",
+      "createdAt": "2026-12-30T02:52:40.034Z"
+    }
+  ]
+}
