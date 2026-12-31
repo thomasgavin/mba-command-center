@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-31T02:52:48.147Z",
+  "notes": [],
+  "changed": [],
+  "news": [
+    {
+      "id": "news-daily-2026-12-31",
+      "period": "daily",
+      "date": "2026-12-31",
+      "body": "## Today, in this order\n- Exemption registration closes 10:00 Fontainebleau, which is 14:30 your time.\nIt is the one deadline today that cannot be recovered tomorrow.\n- The courier to Jakarta.\nYou fly on the 3rd, so today is the last clean working day to put the originals in the post.\n- The pre-work and the quant refresher can slip a day.\nYour P1 exams are on 7 January, so the quant wants to be done before you land, not before midnight.",
+      "at": "2026-12-31T02:52:48.147Z",
+      "createdAt": "2026-12-31T02:52:48.147Z"
+    }
+  ]
+}
