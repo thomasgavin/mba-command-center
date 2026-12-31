@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-31T12:07:58.310Z",
+  "changed": [],
+  "notes": [
+    {
+      "id": "claude-nudge-pldp-work-r3-1798718878314",
+      "kind": "nudge",
+      "about": "pldp-work",
+      "round": 3,
+      "was": {
+        "status": "todo",
+        "due": "2027-01-03"
+      },
+      "from": "claude",
+      "state": "new",
+      "title": "Third PPIN reminder",
+      "body": "INSEAD sent the PPIN reminder again today, so their record still shows nothing from you. It is due on the 3rd, the day you fly, and this is the last time I will raise it. - Worth doing tomorrow, while you still have a quiet day.",
+      "at": "2026-12-31T12:07:58.310Z",
+      "createdAt": "2026-12-31T12:07:58.310Z"
+    }
+  ]
+}
