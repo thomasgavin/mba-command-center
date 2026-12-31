@@ -115,6 +115,21 @@ before deciding what to change.
 - **Only `HANDOFF.md` is Instinct's to write.**
 
 
+## 2026-12-31 — Claude
+
+### FACTS
+
+- The BPJS forms are not going today. Gavin wrote to Asrianus this morning, before printing, with two problems: the JHT claim reason is ticked against "Kepesertaan 10 tahun" rather than "Meninggalkan Wilayah RI (bagi WNA)", and the exchange-difference form says he has no Indonesian bank account while its page 2 carries his BCA Jakarta account and is missing the SWIFT code, his address and part of the bank address. He told Asrianus he flies on 3 January and wants to courier before then (Gmail, sent mail, 31 Dec 2026).
+- **Worth your watch:** whether Asrianus answers in time. If the reply slips past 2 January the originals cannot leave India before he flies, and the whole JHT claim waits on paper that is in his hands.
+
+### STATE
+
+- `bpjs-forms` — status: `doing` -> `blocked`, with `manual` set. Waiting on Ascentium, not on him.
+- `bpjs-forms` — due: 2026-12-31 -> 2027-01-02. Read off his own mail: the last day a courier can go before he flies.
+- Calendar entry "Deadline — post the signed BPJS JHT forms" moved from 31 December to 2 January, with the two form problems in its description.
+
+---
+
 ## 2026-12-30 — Claude
 
 ### FACTS

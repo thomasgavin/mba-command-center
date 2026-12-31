@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2026-12-31T08:08:14.066Z",
+  "changed": [
+    {
+      "id": "bpjs-forms",
+      "status": "blocked",
+      "manual": true,
+      "due": "2027-01-02",
+      "at": "2026-12-31T08:08:14.066Z"
+    }
+  ],
+  "notes": [
+    {
+      "id": "claude-1798704494070-bpjs",
+      "itemId": "bpjs-forms",
+      "from": "claude",
+      "state": "new",
+      "title": "Forms have two errors",
+      "body": "You spotted two errors in the BPJS forms this morning: the claim reason ticked as ten-year membership instead of leaving Indonesia, and the exchange-difference form contradicting itself about your Indonesian bank account. The courier now waits on Asrianus. - If he has not answered by tomorrow, a call will be faster than another mail.",
+      "at": "2026-12-31T08:08:14.066Z",
+      "createdAt": "2026-12-31T08:08:14.066Z"
+    }
+  ]
+}
