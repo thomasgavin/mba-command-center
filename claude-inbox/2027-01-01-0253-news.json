@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2027-01-01T02:52:55.274Z",
+  "notes": [],
+  "changed": [],
+  "news": [
+    {
+      "id": "news-daily-2027-01-01",
+      "period": "daily",
+      "date": "2027-01-01",
+      "body": "## The courier window is closing\n- Ascentium may not answer before Monday.\nJakarta is closed today for the holiday and tomorrow is a Saturday, so your question about the two forms probably waits until the 4th, when you will already be in Fontainebleau.\n- Decide which way you want it to go.\nEither chase Asrianus by phone today and post the originals from Delhi, or accept that they go from France and tell him so.",
+      "at": "2027-01-01T02:52:55.274Z",
+      "createdAt": "2027-01-01T02:52:55.274Z"
+    }
+  ]
+}
