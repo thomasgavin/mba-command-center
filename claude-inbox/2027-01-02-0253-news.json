@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "op": "patch",
+  "exportedAt": "2027-01-02T02:52:54.193Z",
+  "notes": [],
+  "changed": [],
+  "news": [
+    {
+      "id": "news-daily-2027-01-02",
+      "period": "daily",
+      "date": "2027-01-02",
+      "body": "## Before you fly\n- The PPIN closes tomorrow at 23:59 Paris.\nYou land at 19:00 and reach Club 8 around 22:00, so leaving it to tomorrow means doing it in your first hour in the apartment.\n- The BPJS forms are still waiting on Asrianus.\nNothing has come back about the two errors. Today is the last day they can leave India, so if there is no answer, take the envelope with you and post it from Fontainebleau.",
+      "at": "2027-01-02T02:52:54.193Z",
+      "createdAt": "2027-01-02T02:52:54.193Z"
+    }
+  ]
+}
