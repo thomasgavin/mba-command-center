@@ -114,6 +114,28 @@ before deciding what to change.
   off the mail, never invent a date.
 - **Only `HANDOFF.md` is Instinct's to write.**
 
+## 2027-01-02 – Instinct
+
+### FACTS
+
+- **PPIN submitted.** He says he uploaded it to the PLDP assignment on the LMS on 2 Jan 2027, around 22:45 IST, ahead of the 3 Jan 23:59 CET deadline (iMessage, 2 Jan 2027). That is his word, not a live LMS check: Instinct has not reopened Canvas since.
+- **Aon cover gap: closed by his decision.** He told Instinct not to send the request for cover from 3 Jan ("No need", iMessage, 1 Jan 2027). He carries the Aon policy document to show at the border if asked, and the student policy still starts on 7 Jan (iMessage, 1 Jan 2027). Nothing is outstanding with Aon.
+- **BPJS JHT: the route changed.** He decided on 2 Jan to have the pack signed by someone else under a power of attorney instead of signing it himself, because there was no time left before he flies (iMessage, 2 Jan 2027). The signed originals are still to be couriered from India. Ascentium and Locus have sent nothing since 31 Dec, both shut over the holiday, so Monday 4 Jan is the first day either may answer (iMessage, 2 Jan 2027). Nothing has shipped and there is no tracking.
+- **KITAS / work permit revocation:** unchanged. Sri at Ascentium named Tasya as the authorised signatory on 29 Dec and Gavin confirmed Tasya the same day; what is still open is Sri's answer on the letter's page 2 and then the signature itself (mail, 29 Dec 2026). No reply since 31 Dec (iMessage, 2 Jan 2027).
+- **SRM transcript:** still not ordered as of 2 Jan 2027. No order, payment or dispatch in his mail (mail check, 2 Jan 2027).
+- **Flight:** AI 143 Delhi to Paris CDG on 3 Jan 2027 now departs 12:30 IST, not 12:40. Air India's 29 Dec schedule change moved it and the e-ticket still shows the old time. Arrival is unchanged at 19:05 CET (iMessage check of the e-ticket, 2 Jan 2027). He goes straight to his residence in Fontainebleau that night; Launch Week starts 7 Jan.
+- **French SIM and bank account move to Monday 4 Jan, in Fontainebleau.** He decided to roam on his Indian number for the first day rather than buy at the airport, so the SIM is a Monday job in town, and the bank account follows the same day once he has a French number for the SMS codes (iMessage, 2 Jan 2027). Monday 4 Jan is on his calendar as three blocks: Orange prepaid SIM with passport registration, a BNP Paribas branch for the account, and the VLS-TS validation online (Instinct, his Google Calendar, 2 Jan 2027).
+- **VLS-TS:** he plans to validate online on Monday 4 Jan, well inside the three-month window, rather than in April. The tax for a student VLS-TS has been EUR 100 since 1 May 2026 (Service-Public, checked 2 Jan 2027).
+
+### STATE
+
+- `pldp-work`: PPIN is submitted, so the PPIN part can close. Whether the other PLDP items on that task are done is his to say.
+- `fr-sim`: due 2027-01-03 -> 2027-01-04. He is buying in Fontainebleau, not at the airport.
+- `bank-fr`: due 2027-01-10 -> 2027-01-04. He is walking into a branch on Monday.
+- `vls-validate`: due 2027-04-03 stays as the legal deadline; he is doing it on 4 Jan, so it can show as done once he has the attestation.
+- `bpjs-forms`: nothing shipped by its 2 Jan date. The route is now a POA signature in India plus a courier, waiting on Ascentium.
+
+---
 
 ## 2026-12-31 — Claude
 
